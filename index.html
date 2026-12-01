@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jejak Khulafaur Rasyidin — Petualangan Sejarah Interaktif</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --primary: #E67E22;
+    --primary-dark: #D35400;
+    --primary-light: #FEF5E7;
+    --secondary: #1E3A5F;
+    --bg: #FAF8F5;
+    --card: #FFFFFF;
+    --text: #2C3E50;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --success: #16A34A;
+    --danger: #DC2626;
+    --gold: #F59E0B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  h1, h2, h3, .display-font { font-family: 'Fredoka', sans-serif; }
+
+  /* NAVBAR */
+  header { background: var(--card); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+  .nav { max-width: 1140px; margin: auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-light); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; flex-shrink: 0; }
+  .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-text h1 { font-size: 20px; color: var(--secondary); line-height: 1.1; }
+  .brand-text span { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .nav-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+  .nav-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  .nav-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .nav-btn.primary:hover { background: var(--primary-dark); }
+  .nav-btn.chat-locked { background: #F1F5F9; color: #94A3B8; }
+  .nav-btn.chat-unlocked { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+
+  /* USER STATUS BAR */
+  .user-bar { background: var(--secondary); color: #fff; font-size: 13px; padding: 8px 20px; }
+  .user-bar-inner { max-width: 1140px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .badge-mode { padding: 3px 10px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+  .badge-guest { background: #F59E0B; color: #1E293B; }
+  .badge-member { background: #22C55E; color: #fff; }
+
+  /* HERO */
+  .hero { max-width: 1140px; margin: 24px auto 0; padding: 0 20px; }
+  .hero-card { background: var(--card); border: 2px solid var(--border); border-radius: 24px; padding: 36px 28px; text-align: center; position: relative; overflow: hidden; }
+  .hero-pill { display: inline-block; background: var(--primary-light); color: var(--primary-dark); border: 1px solid #FAD7A0; padding: 6px 16px; border-radius: 99px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 14px; }
+  .hero h2 { font-size: 40px; color: var(--secondary); line-height: 1.15; margin-bottom: 12px; }
+  .hero h2 span { color: var(--primary); }
+  .hero p { max-width: 720px; margin: 0 auto 20px; color: var(--muted); font-size: 16px; }
+  .age-switcher { display: inline-flex; background: #F1F5F9; padding: 5px; border-radius: 14px; border: 1px solid var(--border); gap: 4px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  .age-btn { border: none; background: transparent; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.2s; }
+  .age-btn.active { background: var(--card); color: var(--secondary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* PROGRESS & STAR TRACKER */
+  .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+  .star-panel { background: var(--card); border: 2px solid #FDE68A; border-radius: 20px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .star-info { display: flex; align-items: center; gap: 14px; }
+  .star-icon { width: 52px; height: 52px; border-radius: 16px; background: #FEF3C7; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .progress-track { flex: 1; min-width: 220px; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .bar-bg { height: 14px; background: #F1F5F9; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.4s ease; border-radius: 99px; }
+
+  /* KHALIFAH CARDS */
+  .section-title { text-align: center; margin: 36px 0 20px; }
+  .section-title h2 { font-size: 30px; color: var(--secondary); }
+  .section-title p { color: var(--muted); font-size: 15px; }
+  .khalifah-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .k-card { background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 20px 16px; cursor: pointer; transition: 0.2s; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+  .k-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .k-card.active { border-color: var(--primary); background: #FFFDF9; box-shadow: 0 8px 20px rgba(230, 126, 34, 0.12); }
+  .k-num { position: absolute; top: 14px; left: 14px; background: var(--secondary); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 8px; }
+  .k-status { position: absolute; top: 14px; right: 14px; font-size: 16px; }
+  .k-avatar { font-size: 56px; text-align: center; margin: 16px 0 8px; }
+  .k-card h3 { font-size: 19px; text-align: center; color: var(--secondary); }
+  .k-gelar { text-align: center; font-size: 12px; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); padding: 4px 10px; border-radius: 99px; margin: 6px auto 10px; display: table; }
+  .k-period { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* READER VIEW */
+  .reader-box { background: var(--card); border: 2px solid var(--border); border-radius: 24px; padding: 28px; margin-top: 22px; }
+  .reader-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #F1F5F9; padding-bottom: 18px; margin-bottom: 20px; }
+  .reader-title-wrap { display: flex; gap: 16px; align-items: center; }
+  .reader-emoji { font-size: 64px; background: var(--primary-light); width: 90px; height: 90px; border-radius: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .reader-title-wrap h3 { font-size: 28px; color: var(--secondary); }
+  .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .meta-tag { background: #F1F5F9; color: var(--secondary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+
+  .chapter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .chap-btn { border: 1px solid var(--border); background: #F8FAFC; padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.2s; }
+  .chap-btn.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+
+  .story-content { font-size: 16px; line-height: 1.85; color: #334155; }
+  .story-content h4 { font-size: 19px; color: var(--secondary); margin: 16px 0 8px; font-family: 'Fredoka', sans-serif; }
+  .story-content p { margin-bottom: 14px; }
+  .story-highlight { background: #F0F9FF; border-left: 4px solid #0284C7; padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 16px 0; font-size: 14.5px; color: #0C4A6E; }
+  .story-quote { background: #FEF9C3; border-left: 4px solid #CA8A04; padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 16px 0; font-style: italic; color: #713F12; }
+
+  .reader-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 2px solid #F1F5F9; }
+
+  /* INTERACTIVE TIMELINE */
+  .timeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .t-item { background: var(--card); border: 2px solid var(--border); border-radius: 18px; padding: 18px; }
+  .t-year { font-size: 12px; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); display: inline-block; padding: 3px 10px; border-radius: 6px; margin-bottom: 8px; }
+  .t-item h4 { font-size: 17px; color: var(--secondary); margin-bottom: 6px; }
+  .t-item p { font-size: 13px; color: var(--muted); }
+
+  /* QUIZ SECTION */
+  .quiz-card { background: var(--secondary); color: #fff; border-radius: 24px; padding: 30px; }
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .quiz-inner { background: var(--card); color: var(--text); border-radius: 18px; padding: 24px; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .opt-btn { text-align: left; padding: 14px 16px; border: 2px solid var(--border); background: #F8FAFC; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; color: var(--text); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+  .opt-btn.correct { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+  .opt-btn.wrong { background: #FEE2E2; border-color: #DC2626; color: #7F1D1D; }
+
+  /* CREDITS / GROUP INFO FOOTER */
+  .credits-card { background: var(--card); border: 2px solid var(--border); border-radius: 22px; padding: 24px; margin-top: 32px; }
+  .credits-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+  .credits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .member-pill { background: #F8FAFC; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; }
+  .member-pill strong { display: block; font-size: 14px; color: var(--secondary); }
+  .member-pill span { font-size: 12px; color: var(--muted); }
+
+  /* MODALS (AUTH & CHAT) */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--card); width: 100%; max-width: 460px; border-radius: 22px; padding: 26px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+  .modal-box.chat-modal { max-width: 820px; padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 82vh; }
+  .close-modal { position: absolute; top: 16px; right: 16px; border: none; background: #F1F5F9; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--secondary); }
+  .form-group input { width: 100%; padding: 11px 14px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14px; }
+  .form-group input:focus { outline: none; border-color: var(--primary); }
+
+  /* CHAT UI */
+  .chat-topbar { background: var(--secondary); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .chat-body { display: grid; grid-template-columns: 260px 1fr; flex: 1; overflow: hidden; }
+  .chat-sidebar { border-right: 2px solid var(--border); background: #F8FAFC; padding: 14px; display: flex; flex-direction: column; overflow-y: auto; }
+  .user-list-item { padding: 10px 12px; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; background: #fff; border: 1px solid var(--border); }
+  .user-list-item.active { border-color: var(--primary); background: var(--primary-light); }
+  .chat-main { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+  .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #FAF8F5; }
+  .msg-bubble { max-width: 75%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
+  .msg-me { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .msg-them { align-self: flex-start; background: #fff; border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg-time { font-size: 10px; opacity: 0.75; display: block; margin-top: 4px; }
+  .chat-input-area { padding: 12px; background: #fff; border-top: 2px solid var(--border); display: flex; gap: 8px; }
+  .chat-input-area input { flex: 1; padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; }
+
+  footer { text-align: center; padding: 28px 20px; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 850px) {
+    .khalifah-grid, .timeline-grid { grid-template-columns: 1fr 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .chat-body { grid-template-columns: 1fr; }
+    .chat-sidebar { max-height: 150px; border-right: none; border-bottom: 2px solid var(--border); }
+  }
+  @media (max-width: 520px) {
+    .khalifah-grid, .timeline-grid { grid-template-columns: 1fr; }
+    .hero h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="user-bar">
+  <div class="user-bar-inner">
+    <div id="userGreeting">👋 Selamat datang! Anda sedang membaca dalam <strong>Mode Tamu</strong> (Progres sementara).</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="modeBadge" class="badge-mode badge-guest">MODE TAMU</span>
+      <button id="authTriggerBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;" onclick="openAuthModal()">Masuk / Daftar</button>
+      <button id="logoutBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;display:none;" onclick="logoutUser()">Keluar</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="nav">
+    <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <div class="brand-logo" id="siteLogo">🌙</div>
+      <div class="brand-text">
+        <h1 id="siteTitle">Jejak Khulafaur Rasyidin</h1>
+        <span id="siteSubtitle">Ensiklopedia Sejarah Islam Interaktif • Semua Usia</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="scrollToEl('khalifahSection')">📖 Biografi & Sejarah</button>
+      <button class="nav-btn" onclick="scrollToEl('timelineSection')">⏳ Garis Waktu</button>
+      <button class="nav-btn" onclick="scrollToEl('quizSection')">🎯 Kuis Sejarah</button>
+      <button id="chatNavBtn" class="nav-btn chat-locked" onclick="handleChatClick()">💬 Obrolan (<span id="navStarCount">0</span>/50 ⭐)</button>
+      <a href="admin.html" class="nav-btn" style="text-decoration:none;">⚙️ Admin & Owner</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-card">
+    <div class="hero-pill">✨ SEJARAH PERADABAN ISLAM • KHULAFAUR RASYIDIN (11–40 H / 632–661 M) ✨</div>
+    <h2>Menelusuri Kepemimpinan <span>4 Khalifah Teladan</span></h2>
+    <p>Pelajari sejarah lengkap mulai dari masa pra-Islam, proses pengangkatan, kebijakan pemerintahan, hingga wafatnya empat pemimpin agung penerus risalah Nabi Muhammad SAW. Pilih gaya bahasa sesuai usiamu!</p>
+    
+    <div class="age-switcher" role="group" aria-label="Pilih Tingkat Bahasa">
+      <button class="age-btn active" id="btnModeAnak" onclick="setLanguageMode('anak')">🧒 Gaya Bahasa Ringan (Anak & Pemula)</button>
+      <button class="age-btn" id="btnModeLengkap" onclick="setLanguageMode('lengkap')">🎓 Gaya Bahasa Mendalam (Remaja, Mahasiswa & Umum)</button>
+    </div>
+
+    <div class="hero-cta">
+      <button class="nav-btn primary" style="padding:12px 24px;font-size:15px;" onclick="scrollToEl('khalifahSection')">Mulai Membaca Sejarah</button>
+      <button class="nav-btn" style="padding:12px 24px;font-size:15px;" onclick="speakCurrentChapter()">🔊 Dengarkan Narasi</button>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="star-panel">
+    <div class="star-info">
+      <div class="star-icon">⭐</div>
+      <div>
+        <strong style="font-size:17px;color:var(--secondary);">Koleksi Bintang Literasi: <span id="starTotal">0</span> Bintang</strong>
+        <div style="font-size:13px;color:var(--muted);" id="starSubtext">Baca tiap bab cerita (+5 ⭐) dan selesaikan kuis (+5 ⭐) untuk membuka fitur Obrolan Pembaca (50 ⭐).</div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-labels">
+        <span>Target Fitur Obrolan</span>
+        <span id="starProgressText">0 / 50 ⭐</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="starBar"></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="container" id="khalifahSection">
+  <div class="section-title">
+    <h2>Pilih Khalifah untuk Dipelajari</h2>
+    <p>Klik salah satu tokoh untuk membaca biografi lengkap, peristiwa penting, kebijakan, dan hikmah kepemimpinannya.</p>
+  </div>
+  <div class="khalifah-grid" id="khalifahGrid"></div>
+
+  <div class="reader-box" id="readerBox">
+    <div class="reader-header">
+      <div class="reader-title-wrap">
+        <div class="reader-emoji" id="rEmoji">🧔‍♂️</div>
+        <div>
+          <h3 id="rName">Abu Bakar Ash-Shiddiq</h3>
+          <div class="meta-tags" id="rTags"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="nav-btn" onclick="speakCurrentChapter()">🔊 Bacakan Bab Ini</button>
+        <button class="nav-btn" onclick="stopSpeech()">⏹️ Stop Suara</button>
+      </div>
+    </div>
+
+    <div class="chapter-tabs" id="chapterTabs"></div>
+    <div class="story-content" id="storyContent"></div>
+
+    <div class="reader-footer">
+      <div id="chapterStatusInfo" style="font-size:13px;font-weight:700;color:var(--muted);">Selesaikan membaca bab ini untuk mengklaim bintang.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="nav-btn primary" id="claimChapterBtn" onclick="claimChapterStar()">⭐ Tandai Selesai Dibaca (+5 Bintang)</button>
+        <button class="nav-btn" onclick="nextChapter()">Bab Selanjutnya ➜</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container" id="timelineSection">
+  <div class="section-title">
+    <h2>Garis Waktu Kekhalifahan (632 – 661 M)</h2>
+    <p>Ringkasan kronologis masa kepemimpinan Khulafaur Rasyidin selama hampir 30 tahun.</p>
+  </div>
+  <div class="timeline-grid">
+    <div class="t-item">
+      <span class="t-year">11 – 13 H (632 – 634 M)</span>
+      <h4>1. Abu Bakar Ash-Shiddiq</h4>
+      <p>Menjaga keutuhan umat pasca wafatnya Rasulullah SAW, menumpas nabi palsu (Perang Riddah), dan memulai kodifikasi mushaf Al-Qur'an.</p>
+    </div>
+    <div class="t-item">
+      <span class="t-year">13 – 23 H (634 – 644 M)</span>
+      <h4>2. Umar bin Khattab</h4>
+      <p>Perluasan wilayah Islam ke Syam, Persia, dan Mesir; membangun sistem administrasi negara, Baitul Mal, serta menetapkan kalender Hijriah.</p>
+    </div>
+    <div class="t-item">
+      <span class="t-year">23 – 35 H (644 – 656 M)</span>
+      <h4>3. Utsman bin Affan</h4>
+      <p>Standarisasi bacaan Al-Qur'an (Mushaf Utsmani), pembentukan armada laut Islam pertama, dan perluasan Masjidil Haram serta Masjid Nabawi.</p>
+    </div>
+    <div class="t-item">
+      <span class="t-year">35 – 40 H (656 – 661 M)</span>
+      <h4>4. Ali bin Abi Thalib</h4>
+      <p>Membenahi tata kelola pejabat negara, memindahkan pusat pemerintahan ke Kufah, serta mengembangkan ilmu tata bahasa Arab (Nahwu).</p>
+    </div>
+  </div>
+</section>
+
+<section class="container" id="quizSection">
+  <div class="quiz-card">
+    <div class="quiz-header">
+      <div>
+        <h2 style="font-size:28px;">🎯 Uji Pemahaman Sejarah</h2>
+        <p style="color:#CBD5E1;font-size:14px;">Jawab pertanyaan sejarah Khulafaur Rasyidin. Setiap jawaban benar bernilai +5 Bintang!</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.12);padding:8px 16px;border-radius:12px;font-weight:700;">
+        Soal <span id="qIdxDisplay">1</span> / <span id="qTotalDisplay">10</span>
+      </div>
+    </div>
+    <div class="quiz-inner">
+      <h3 id="quizQuestion" style="font-size:20px;color:var(--secondary);">Memuat pertanyaan...</h3>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div id="quizFeedback" style="margin-top:16px;font-weight:700;font-size:14px;min-height:24px;"></div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+        <button class="nav-btn primary" onclick="nextQuiz()">Pertanyaan Berikutnya ➜</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="credits-card">
+    <div class="credits-header">
+      <div class="brand-logo" id="footerLogo" style="width:52px;height:52px;">🌙</div>
+      <div>
+        <h3 id="groupNameDisplay" style="font-size:20px;color:var(--secondary);">Kelompok Studi Sejarah Peradaban Islam</h3>
+        <p style="font-size:13px;color:var(--muted);">Dosen Pengampu: <strong id="lecturerDisplay" style="color:var(--secondary);">Belum diatur oleh Admin & Owner</strong></p>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--secondary);margin-bottom:10px;">Anggota Kelompok Penyusun:</div>
+    <div class="credits-grid" id="groupMembersDisplay"></div>
+  </div>
+</section>
+
+<footer>
+  <span id="footerCopyright">© 2026 Jejak Khulafaur Rasyidin • Media Pembelajaran Sejarah Islam Interaktif</span>
+</footer>
+
+<!-- MODAL LOGIN / DAFTAR / TAMU -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeAuthModal()">✕</button>
+    <h2 style="font-size:24px;color:var(--secondary);margin-bottom:6px;">Akses Akun Pembaca</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Masuk atau daftar agar riwayat bacaan, koleksi bintang, dan akses fitur obrolan tersimpan permanen di database.</p>
+    
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <button class="nav-btn primary" id="tabLoginBtn" style="flex:1;justify-content:center;" onclick="switchAuthTab('login')">Masuk Akun</button>
+      <button class="nav-btn" id="tabRegBtn" style="flex:1;justify-content:center;" onclick="switchAuthTab('register')">Daftar Baru</button>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUsername" required placeholder="Masukkan username Anda">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" required placeholder="Masukkan password Anda">
+      </div>
+      <button type="submit" id="btnSubmitLogin" class="nav-btn primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;">Masuk Sekarang</button>
+    </form>
+
+    <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="regFullname" required placeholder="Contoh: Ahmad Fauzan">
+      </div>
+      <div class="form-group">
+        <label>Username (Untuk Login & Pencarian Obrolan)</label>
+        <input type="text" id="regUsername" required placeholder="Contoh: ahmad_fauzan (tanpa spasi)">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" required placeholder="Contoh: ahmad@email.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="text" id="regPassword" required placeholder="Buat password Anda">
+      </div>
+      <button type="submit" id="btnSubmitReg" class="nav-btn primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;">Daftar & Simpan Progres</button>
+    </form>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);text-align:center;">
+      <button class="nav-btn" style="width:100%;justify-content:center;" onclick="continueAsGuest()">Lanjutkan Sebagai Tamu (Data Tidak Tersimpan)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OBROLAN PEMBACA (MINIMAL 50 BINTANG) -->
+<div class="modal-backdrop" id="chatModal">
+  <div class="modal-box chat-modal">
+    <div class="chat-topbar">
+      <div>
+        <strong style="font-size:17px;">💬 Ruang Obrolan Antar Pembaca</strong>
+        <div style="font-size:12px;opacity:0.85;">Cari username pembaca lain untuk berdiskusi sejarah. Pesan tersimpan permanen kecuali Anda hapus.</div>
+      </div>
+      <button class="nav-btn" onclick="closeChatModal()">Tutup ✕</button>
+    </div>
+    <div class="chat-body">
+      <div class="chat-sidebar">
+        <input type="text" id="searchUserChat" placeholder="🔍 Cari username..." oninput="renderChatUsers()" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-size:13px;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;">DAFTAR PEMBACA TERDAFTAR</div>
+        <div id="chatUserList"></div>
+      </div>
+      <div class="chat-main">
+        <div id="chatActiveHeader" style="padding:12px 16px;background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <strong id="chatPartnerName">Pilih pembaca di sebelah kiri</strong>
+          <button id="clearHistoryBtn" class="nav-btn" style="display:none;font-size:12px;color:var(--danger);border-color:#FCA5A5;" onclick="clearMyChatHistory()">🗑️ Hapus Riwayat Chat Saya</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div style="margin:auto;text-align:center;color:var(--muted);font-size:14px;">Pilih salah satu username pembaca untuk memulai percakapan.</div>
+        </div>
+        <form class="chat-input-area" id="chatForm" onsubmit="sendChatMessage(event)" style="display:none;">
+          <input type="text" id="chatInputText" placeholder="Tulis pesan obrolan Anda di sini..." required autocomplete="off">
+          <button type="submit" class="nav-btn primary">Kirim ➤</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= KONFIGURASI SUPABASE ================= */
+const SUPABASE_URL = 'https://dnidoppanfrvrdfuyozg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_H0DVHMbYVu1Q00wb7Atpxg_w1TeA-Bj';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ================= DATA SEJARAH LENGKAP KHULAFAUR RASYIDIN ================= */
+const KHALIFAH_DATA = [
+  {
+    id: 1,
+    name: "Abu Bakar Ash-Shiddiq",
+    fullName: "Abdullah bin Abi Quhafah",
+    gelar: "Ash-Shiddiq (Yang Membenarkan)",
+    period: "11 – 13 H / 632 – 634 M (2 Tahun 3 Bulan)",
+    emoji: "🧔‍♂️",
+    tags: ["Khalifah Pertama", "As-Sabiqun al-Awwalun", "Sahabat Gua Tsur"],
+    chapters: [
+      {
+        title: "1. Biografi & Masa Pra-Islam",
+        anak: `
+          <h4>Siapakah Abu Bakar?</h4>
+          <p>Abu Bakar adalah sahabat paling dekat dan paling setia milik Nabi Muhammad SAW. Nama aslinya adalah Abdullah bin Abi Quhafah. Sejak masih muda di Kota Makkah, Abu Bakar dikenal sebagai pedagang yang sangat jujur, lembut hatinya, sopan, dan tidak pernah menyembah berhala maupun minum minuman keras.</p>
+          <p>Ketika Nabi Muhammad SAW pertama kali menyampaikan wahyu dari Allah SWT, Abu Bakar adalah laki-laki dewasa pertama yang langsung percaya tanpa ragu sedikit pun. Karena itulah beliau diberi gelar <strong>Ash-Shiddiq</strong>, yang artinya orang yang selalu membenarkan.</p>
+          <div class="story-highlight">💡 <strong>Keteladanan:</strong> Abu Bakar rela menggunakan seluruh harta kekayaannya untuk membebaskan budak-budak yang disiksa di Makkah, salah satunya adalah Bilal bin Rabah.</div>
+        `,
+        lengkap: `
+          <h4>Latar Belakang Silsilah dan Kepribadian</h4>
+          <p>Abu Bakar lahir di Makkah pada tahun 573 M (dua tahun lebih muda dari Nabi Muhammad SAW) dari kabilah Bani Taim, suku Quraisy. Sebelum Islam datang, beliau merupakan tokoh bangsawan Quraisy yang dihormati, ahli dalam ilmu nasab (silsilah bangsa Arab), serta berprofesi sebagai saudagar kain yang sukses dan berintegritas tinggi.</p>
+          <p>Dalam tradisi Arab pra-Islam yang kental dengan penyembahan berhala dan perjudian, Abu Bakar menjaga kesucian dirinya. Ketika dakwah Islam dimulai secara sembunyi-sembunyi, beliau menjadi laki-laki merdeka pertama yang memeluk Islam dan segera mengajak tokoh-tokoh besar Quraisy lainnya seperti Utsman bin Affan, Zubair bin Awwam, Abdurrahman bin Auf, Sa'ad bin Abi Waqqash, dan Thalhah bin Ubaidillah untuk beriman.</p>
+          <div class="story-quote">"Jika ditimbang keimanan Abu Bakar dengan keimanan seluruh penduduk bumi, niscaya lebih berat keimanan Abu Bakar." — Atsar Sahabat</div>
+        `
+      },
+      {
+        title: "2. Peristiwa Tsaqifah & Pengangkatan",
+        anak: `
+          <h4>Menjadi Pemimpin Pertama Setelah Nabi Wafat</h4>
+          <p>Saat Nabi Muhammad SAW wafat pada tahun 11 Hijriah, semua sahabat merasa sangat sedih dan bingung. Bahkan Umar bin Khattab sempat tidak percaya bahwa Rasulullah telah tiada. Abu Bakar tampil menenangkan semua orang dengan bijaksana.</p>
+          <p>Setelah itu, kaum Anshar dan Muhajirin berkumpul di sebuah tempat bernama <strong>Tsaqifah Bani Sa'idah</strong> untuk bermusyawarah memilih pemimpin umat Islam. Dengan penuh kesepakatan dan persaudaraan, mereka semua membaiat (memilih) Abu Bakar sebagai Khalifah pertama.</p>
+        `,
+        lengkap: `
+          <h4>Krisis Suksesi Kepemimpinan & Musyawarah Tsaqifah</h4>
+          <p>Wafatnya Rasulullah SAW pada 12 Rabiul Awal 11 H (8 Juni 632 M) menimbulkan guncangan psikologis dan politis yang hebat di Madinah. Abu Bakar menenangkan massa dengan pidato monumentalnya: <em>"Barangsiapa menyembah Muhammad, sesungguhnya Muhammad telah wafat. Dan barangsiapa menyembah Allah, sesungguhnya Allah Maha Hidup dan tidak akan pernah mati."</em></p>
+          <p>Di balai pertemuan <strong>Tsaqifah Bani Sa'idah</strong>, terjadi dialog intensif antara kaum Anshar yang mengusulkan Sa'ad bin Ubadah dan kaum Muhajirin yang diwakili Abu Bakar, Umar bin Khattab, serta Abu Ubaidah bin Jarrah. Demi menjaga persatuan umat agar tidak terpecah antara Muhajirin dan Anshar, Umar membaiat Abu Bakar yang kemudian diikuti oleh seluruh hadirin secara aklamasi. Keesokan harinya dilaksanakan baiat umum di Masjid Nabawi.</p>
+          <div class="story-highlight">📜 <strong>Pidato Pelantikan:</strong> "Wahai manusia, aku telah diangkat menjadi pemimpin kalian, padahal aku bukanlah yang terbaik di antara kalian. Jika aku berbuat baik, bantulah aku; jika aku menyimpang, luruskanlah aku."</div>
+        `
+      },
+      {
+        title: "3. Perang Riddah & Kodifikasi Al-Qur'an",
+        anak: `
+          <h4>Menjaga Agama & Mengumpulkan Tulisan Al-Qur'an</h4>
+          <p>Di awal kepemimpinan Abu Bakar, muncul beberapa masalah besar. Ada orang-orang yang mengaku sebagai nabi palsu (seperti Musailamah Al-Kazzab) dan ada juga yang menolak membayar zakat. Abu Bakar dengan tegas mengirimkan pasukan untuk meluruskan keadaan agar umat Islam tetap bersatu.</p>
+          <p>Dalam pertempuran melawan nabi palsu (Perang Yamamah), banyak sahabat penghafal Al-Qur'an yang gugur. Atas usul Umar bin Khattab, Abu Bakar memerintahkan sahabat bernama <strong>Zaid bin Tsabit</strong> untuk mengumpulkan semua catatan ayat Al-Qur'an menjadi satu bundel lembaran yang rapi agar tidak hilang.</p>
+        `,
+        lengkap: `
+          <h4>Konsolidasi Negara, Perang Riddah, dan Jam'ul Qur'an</h4>
+          <p>Pemerintahan Abu Bakar menghadapi tiga ancaman eksistensial: kemurtadan massal kabilah Arab di luar Madinah, munculnya nabi-nabi palsu (Musailamah al-Kazzab di Yamamah, Tulaihah bin Khuwailid, Sajah binti al-Harits, dan Al-Aswad al-Ansi), serta kelompok pembangkang zakat yang menganggap kewajiban zakat gugur seiring wafatnya Nabi SAW.</p>
+          <p>Abu Bakar membentuk 11 brigade pasukan di bawah panglima tangguh seperti Khalid bin Walid dan Ikrimah bin Abi Jahal untuk menuntaskan Perang Riddah. Setelah stabilitas Jazirah Arab pulih, ekspedisi dakwah mulai diarahkan ke perbatasan Kekaisaran Persia (Irak) dan Bizantium (Syam).</p>
+          <p>Gugurnya sekitar 70 penghafal Al-Qur'an (Huffaz) dalam Perang Yamamah mendorong Umar bin Khattab mengusulkan pembukuan Al-Qur'an. Meskipun awalnya ragu karena tidak dilakukan di masa Nabi, Abu Bakar akhirnya menugaskan <strong>Zaid bin Tsabit</strong> untuk menghimpun seluruh manuskrip Al-Qur'an yang tertulis di pelepah kurma, batu pipih, dan tulang menjadi satu <em>Suhuf</em> resmi yang disimpan hingga masa Khalifah Utsman.</p>
+        `
+      },
+      {
+        title: "4. Wafat & Hikmah Kepemimpinan",
+        anak: `
+          <h4>Akhir Hayat yang Sederhana</h4>
+          <p>Selama memimpin selama 2 tahun lebih, Abu Bakar hidup sangat sederhana. Sebelum wafat karena sakit demam pada usia 63 tahun, beliau bermusyawarah dengan para sahabat senior agar Umar bin Khattab melanjutkan kepemimpinan supaya umat Islam tetap rukun.</p>
+          <p>Abu Bakar dimakamkan tepat di samping makam sahabat tercintanya, Nabi Muhammad SAW, di Madinah.</p>
+        `,
+        lengkap: `
+          <h4>Wafat, Suksesi Terencana, dan Warisan Sejarah</h4>
+          <p>Pada bulan Jumadil Akhir tahun 13 H (Agustus 634 M), Abu Bakar jatuh sakit setelah mandi di hari yang sangat dingin dan mengalami demam tinggi selama 15 hari. Mengantisipasi potensi perpecahan seperti saat pasca wafatnya Nabi, beliau meminta pendapat para sahabat terkemuka seperti Abdurrahman bin Auf dan Utsman bin Affan, lalu menetapkan wasiat penunjukan Umar bin Khattab sebagai penggantinya yang disetujui umat.</p>
+          <p>Menjelang wafatnya pada usia 63 tahun, Abu Bakar berpesan kepada putrinya, Aisyah r.a., agar mengembalikan seluruh fasilitas negara (seekor unta perah, seorang pelayan, dan sehelai kain beludru) ke Baitul Mal serta menjual tanah pribadinya untuk mengembalikan gaji yang pernah beliau terima selama menjabat khalifah. Beliau dimakamkan berdampingan dengan Rasulullah SAW di kamar Aisyah.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "Umar bin Khattab",
+    fullName: "Umar bin Khattab bin Nufail",
+    gelar: "Al-Faruq (Pembeda Kebenaran & Kebatilan)",
+    period: "13 – 23 H / 634 – 644 M (10 Tahun 6 Bulan)",
+    emoji: "🦁",
+    tags: ["Khalifah Kedua", "Amirul Mukminin", "Arsitek Negara Islam"],
+    chapters: [
+      {
+        title: "1. Biografi & Kisah Masuk Islam",
+        anak: `
+          <h4>Dari Penentang Keras Menjadi Pembela Utama</h4>
+          <p>Umar bin Khattab terkenal memiliki tubuh tinggi besar, suara lantang, dan sangat pemberani. Awalnya, Umar sangat membenci ajaran Islam. Suatu hari, dia berjalan membawa pedang untuk mencelakai Nabi Muhammad SAW.</p>
+          <p>Di tengah jalan, Umar mendengar kabar bahwa adiknya sendiri, Fatimah, sudah masuk Islam. Umar marah dan mendatangi rumah adiknya. Namun saat mendengar bacaan Al-Qur'an Surah Thaha yang sangat indah, hati Umar langsung tersentuh dan menangis. Dia pun menemui Nabi Muhammad SAW dan mengucapkan syahadat!</p>
+        `,
+        lengkap: `
+          <h4>Latar Belakang dan Titik Balik Hidayah</h4>
+          <p>Umar bin Khattab berasal dari Bani Adi, salah satu kabilah terpandang Quraisy yang sering ditugaskan sebagai diplomat dan juru runding antar-suku. Sebelum memeluk Islam, Umar dikenal sebagai pemuda yang tegas, ahli gulat, pandai berorasi, namun sangat keras menentang dakwah Nabi Muhammad SAW.</p>
+          <p>Keislamannya pada tahun ke-6 kenabian merupakan jawaban atas doa Rasulullah SAW: <em>"Ya Allah, muliakanlah Islam dengan salah satu dari dua Umar (Amr bin Hisyam atau Umar bin Khattab)."</em> Setelah membaca lembaran Surah Thaha ayat 1–8 di rumah adiknya, Fatimah binti Khattab dan iparnya Sa'id bin Zaid, Umar mendatangi Darul Arqam dan bersyahadat. Sejak hari itu, umat Islam berani melaksanakan shalat secara terbuka di depan Ka'bah, dan Umar mendapat gelar <strong>Al-Faruq</strong>.</p>
+        `
+      },
+      {
+        title: "2. Reformasi Pemerintahan & Kalender Hijriah",
+        anak: `
+          <h4>Pemimpin yang Adil dan Rajin Blusukan</h4>
+          <p>Saat menjadi khalifah kedua, Umar mendapat gelar <strong>Amirul Mukminin</strong> (Pemimpin Orang-Orang Beriman). Umar membangun banyak kantor pemerintahan, mengatur gaji pegawai, membangun jalan, jembatan, dan lembaga keuangan negara bernama Baitul Mal.</p>
+          <p>Setiap malam, Umar sering berjalan kaki keliling kota secara diam-diam untuk memastikan tidak ada rakyatnya yang kelaparan. Pernah suatu malam, Umar memanggul sendiri karung gandum di punggungnya untuk diberikan kepada seorang ibu dan anak-anaknya yang menangis kelaparan.</p>
+        `,
+        lengkap: `
+          <h4>Modernisasi Birokrasi, Baitul Mal, dan Penetapan Kalender Hijriah</h4>
+          <p>Di bawah kepemimpinan Umar bin Khattab, wilayah kekhalifahan berkembang pesat melampaui Jazirah Arab hingga mencakup Syam (Suriah, Palestina, Yordania), Irak, Persia (Iran), dan Mesir. Untuk mengelola wilayah yang sangat luas secara efisien, Umar melakukan berbagai terobosan institusional:</p>
+          <p>1. <strong>Pembagian Provinsi & Diwan:</strong> Membagi wilayah menjadi beberapa provinsi yang dipimpin oleh Gubernur (Wali) dengan pemisahan kekuasaan peradilan (Qadhi) yang independen.<br>
+          2. <strong>Pelembagaan Baitul Mal:</strong> Mengelola pendapatan negara (zakat, kharaj, jizyah, ghanimah) secara transparan untuk kesejahteraan rakyat, santunan anak yatim, dan pensiunan.<br>
+          3. <strong>Penetapan Kalender Hijriah:</strong> Pada tahun 17 H, atas masukan Gubernur Abu Musa al-Asy'ari mengenai perlunya penanggalan resmi surat negara, Umar menetapkan peristiwa Hijrah Nabi ke Madinah sebagai awal tahun 1 Hijriah.</p>
+          <div class="story-highlight">⚖️ <strong>Integritas Hukum:</strong> Umar terkenal sangat ketat mengawasi para gubernurnya. Setiap pejabat wajib melaporkan daftar kekayaan sebelum dan sesudah menjabat untuk mencegah penyalahgunaan wewenang.</div>
+        `
+      },
+      {
+        title: "3. Pembebasan Baitul Maqdis (Yerusalem)",
+        anak: `
+          <h4>Perjalanan Damai ke Yerusalem</h4>
+          <p>Pada masa Umar, kota suci Baitul Maqdis (Yerusalem) berhasil dibebaskan tanpa pertumpahan darah. Penduduk kota tersebut meminta agar Khalifah Umar sendiri yang datang menerima kunci kota.</p>
+          <p>Umar datang dari Madinah dengan sangat sederhana, hanya ditemani seorang pembantu dan bergantian menaiki satu ekor unta. Saat tiba di gerbang kota, giliran pembantunya yang sedang naik unta sedangkan Umar yang menuntun talinya. Semua orang kagum melihat kerendahan hati pemimpin besar ini.</p>
+        `,
+        lengkap: `
+          <h4>Perjanjian Iliya (Al-Uhda Al-Umariyah) di Yerusalem</h4>
+          <p>Setelah pasukan Muslim mengepung Yerusalem secara damai pada tahun 16 H (637 M), Patriark Sophronius menyatakan bersedia menyerahkan kota tersebut hanya jika Khalifah Umar bin Khattab hadir langsung untuk menandatangani perjanjian damai.</p>
+          <p>Umar menempuh perjalanan jauh dari Madinah dengan penuh kesederhanaan, mengenakan jubah bertambal dan berbagi tunggangan secara bergantian dengan pelayannya. Di sana, Umar mengeluarkan piagam jaminan keamanan bernama <strong>Al-Uhda Al-Umariyah</strong> yang menjamin kebebasan beragama, keselamatan jiwa, harta, dan gereja-gereja penduduk Kristen Yerusalem. Saat waktu shalat tiba, Umar menolak shalat di dalam Gereja Makam Kudus agar kaum Muslimin di masa depan tidak menjadikannya alasan untuk mengambil alih gereja tersebut.</p>
+        `
+      },
+      {
+        title: "4. Syahidnya Umar bin Khattab",
+        anak: `
+          <h4>Wafat Saat Memimpin Shalat Subuh</h4>
+          <p>Pada tahun 23 Hijriah, ketika Umar bin Khattab sedang menjadi imam shalat Subuh di Masjid Nabawi, beliau diserang dengan pisau beracun oleh seorang budak bernama Abu Lu'lu'ah yang menyimpan dendam.</p>
+          <p>Sebelum wafat, Umar membentuk tim musyawarah beranggotakan 6 sahabat utama (Tim Formatur) untuk memilih khalifah selanjutnya secara adil. Umar dimakamkan di samping Nabi Muhammad SAW dan Abu Bakar.</p>
+        `,
+        lengkap: `
+          <h4>Tragedi Masjid Nabawi dan Dewan Syura Enam Sahabat</h4>
+          <p>Pada akhir bulan Dzulhijjah tahun 23 H (November 644 M), saat Umar memimpin shalat Subuh di Masjid Nabawi, Fairuz (Abu Lu'lu'ah al-Majusi), seorang budak asal Persia milik Mughirah bin Syu'bah, menikam Umar berkali-kali dengan belati bermata dua yang dilumuri racun.</p>
+          <p>Dalam kondisi kritis selama tiga hari, Umar menolak menunjuk putranya (Abdullah bin Umar) sebagai pengganti dan justru membentuk <strong>Dewan Syura (Ahlul Halli wal Aqdi)</strong> yang terdiri dari enam sahabat senior yang dijamin surga: Utsman bin Affan, Ali bin Abi Thalib, Thalhah bin Ubaidillah, Zubair bin Awwam, Sa'ad bin Abi Waqqash, dan Abdurrahman bin Auf. Mereka diberi waktu tiga hari untuk memilih satu khalifah di antara mereka. Umar wafat pada usia 63 tahun dan dimakamkan di sisi makam Abu Bakar.</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "Utsman bin Affan",
+    fullName: "Utsman bin Affan bin Abi al-Ash",
+    gelar: "Dzun Nurain (Pemilik Dua Cahaya)",
+    period: "23 – 35 H / 644 – 656 M (12 Tahun)",
+    emoji: "🎁",
+    tags: ["Khalifah Ketiga", "Mushaf Utsmani", "Armada Laut Pertama"],
+    chapters: [
+      {
+        title: "1. Biografi & Kedermawanan Luar Biasa",
+        anak: `
+          <h4>Pengusaha Kaya yang Sangat Pemalu dan Dermawan</h4>
+          <p>Utsman bin Affan adalah sahabat Nabi yang terkenal sangat lembut, sopan, pemalu, dan dermawan. Beliau adalah pedagang sukses yang sangat kaya, namun seluruh hartanya selalu digunakan untuk membantu umat Islam.</p>
+          <p>Utsman mendapat gelar istimewa <strong>Dzun Nurain</strong> (Pemilik Dua Cahaya) karena menikahi dua putri Nabi Muhammad SAW secara berurutan, yaitu Ruqayyah dan setelah Ruqayyah wafat, beliau menikahi Ummu Kultsum.</p>
+          <div class="story-highlight">💧 <strong>Kisah Sumur Raumah:</strong> Saat penduduk Madinah kesulitan air bersih, Utsman membeli Sumur Raumah dengan harga sangat mahal lalu mewakafkannya gratis untuk semua warga.</div>
+        `,
+        lengkap: `
+          <h4>Profil Sosok Lembut dari Bani Umayyah</h4>
+          <p>Utsman bin Affan lahir di Thaif pada tahun 576 M dari kabilah Bani Umayyah, salah satu cabang suku Quraisy yang terpandang. Beliau termasuk golongan <em>As-Sabiqun al-Awwalun</em> melalui ajakan sahabat dekatnya, Abu Bakar Ash-Shiddiq.</p>
+          <p>Selain mewakafkan Sumur Raumah, Utsman tercatat dalam sejarah sebagai penyumbang terbesar dalam ekspedisi Perang Tabuk (Jaisyul Usrah) dengan mendermakan 950 ekor unta, 50 ekor kuda, dan 1.000 dinar emas. Karena kesantunan dan rasa malunya yang tinggi, Rasulullah SAW bersabda bahwa para malaikat pun merasa segan kepada Utsman.</p>
+        `
+      },
+      {
+        title: "2. Kodifikasi Mushaf Utsmani",
+        anak: `
+          <h4>Menyatukan Bacaan Al-Qur'an di Seluruh Dunia</h4>
+          <p>Pada masa Khalifah Utsman, wilayah Islam sudah sangat luas sampai ke berbagai negara yang bahasanya berbeda-beda. Akibatnya, orang-orang mulai berbeda cara membaca Al-Qur'an dan hampir bertengkar karena merasa bacaannya paling benar.</p>
+          <p>Untuk mencegah perpecahan, Utsman membentuk tim yang dipimpin oleh Zaid bin Tsabit untuk menyalin ulang lembaran Al-Qur'an dari masa Abu Bakar menjadi beberapa buku mushaf resmi yang seragam. Mushaf ini dikirim ke berbagai kota besar dan menjadi standar Al-Qur'an yang kita baca sampai hari ini!</p>
+        `,
+        lengkap: `
+          <h4>Standarisasi Teks Al-Qur'an (Rasm Utsmani)</h4>
+          <p>Seiring meluasnya wilayah Islam hingga ke Armenia dan Azerbaijan, sahabat Hudzaifah bin al-Yaman melaporkan kepada Khalifah Utsman adanya perselisihan tajam di kalangan pasukan Muslim non-Arab mengenai variasi dialek (qira'at) bacaan Al-Qur'an.</p>
+          <p>Menyikapi hal tersebut, Utsman meminjam <em>Suhuf</em> asli yang disimpan oleh Hafshah binti Umar, lalu membentuk panitia empat orang yang dipimpin <strong>Zaid bin Tsabit</strong> bersama Abdullah bin Zubair, Sa'id bin al-Ash, dan Abdurrahman bin al-Harits. Mereka menyalin naskah standar dengan dialek Quraisy (<em>Rasm Utsmani</em>), menggandakannya, dan mengirimkannya ke Makkah, Syam, Kufah, Basrah, dan Madinah sebagai rujukan tunggal umat Islam sedunia.</p>
+        `
+      },
+      {
+        title: "3. Pembentukan Armada Laut & Pembangunan",
+        anak: `
+          <h4>Membangun Kapal Perang Islam Pertama</h4>
+          <p>Selain menyatukan mushaf Al-Qur'an, Utsman juga menyetujui usul Gubernur Syam, Muawiyah bin Abi Sufyan, untuk membangun pasukan angkatan laut pertama dalam sejarah Islam agar pantai-pantai umat Islam aman dari serangan musuh.</p>
+          <p>Utsman juga memperluas dan memperindah Masjidil Haram di Makkah serta Masjid Nabawi di Madinah agar semakin nyaman digunakan untuk beribadah oleh jamaah yang semakin banyak.</p>
+        `,
+        lengkap: `
+          <h4>Ekspansi Maritim dan Infrastruktur Publik</h4>
+          <p>Di era Utsman bin Affan, perbatasan Islam meluas hingga ke Afrika Utara (Tunisia), Pulau Siprus, Rhodes, serta menuntaskan penaklukan seluruh wilayah Kekaisaran Persia hingga Khurasan dan Transoxiana.</p>
+          <p>Atas prakarsa Muawiyah bin Abi Sufyan dan Abdullah bin Sa'ad bin Abi Sarh, dibangunlah armada angkatan laut Islam pertama yang sukses memenangkan pertempuran laut bersejarah melawan armada Bizantium dalam <strong>Perang Dzatus Shawari</strong> (Pertempuran Tiang Kapal) tahun 34 H. Di bidang infrastruktur, Utsman merenovasi total Masjid Nabawi dengan batu berukir dan memperluas Masjidil Haram.</p>
+        `
+      },
+      {
+        title: "4. Fitnah Besar & Wafatnya Utsman",
+        anak: `
+          <h4>Kesabaran Hingga Akhir Hayat</h4>
+          <p>Di tahun-tahun terakhir kepemimpinan Utsman, muncul kelompok penyebar berita bohong (fitnah) dari luar kota yang membuat suasana menjadi kacau. Mereka mengepung rumah Khalifah Utsman di Madinah selama berhari-hari.</p>
+          <p>Meski banyak sahabat menawarkan diri untuk melawan para pengepung, Utsman melarang keras karena tidak ingin ada darah sesama umat Islam tumpah di kota Nabi. Utsman wafat syahid saat sedang membaca Al-Qur'an di dalam rumahnya pada usia 82 tahun.</p>
+        `,
+        lengkap: `
+          <h4>Krisis Politik (Al-Fitnah Al-Kubra) dan Kesyahidan</h4>
+          <p>Memasuki paruh kedua masa jabatannya (sekitar tahun 30–35 H), stabilitas politik mulai terguncang akibat provokasi sistematis dari kelompok oposisi yang dipimpin oleh tokoh-tokoh provokator seperti Abdullah bin Saba'. Mereka menyebarkan tuduhan nepotisme terhadap pengangkatan pejabat dari kalangan Bani Umayyah.</p>
+          <p>Pada tahun 35 H (656 M), ribuan pemberontak dari Mesir, Kufah, dan Basrah mengepung kediaman Utsman di Madinah selama 40 hari hingga memutus pasokan air. Demi mencegah pertumpahan darah di Kota Suci Madinah, Utsman memerintahkan para sahabat termasuk Hasan dan Husein untuk kembali ke rumah masing-masing. Pada 18 Dzulhijjah 35 H, pemberontak menerobos masuk dan membunuh Utsman saat beliau sedang berpuasa dan membaca Al-Qur'an (Surah Al-Baqarah ayat 137).</p>
+        `
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "Ali bin Abi Thalib",
+    fullName: "Ali bin Abi Thalib bin Abdul Muthalib",
+    gelar: "Babul Ilmi (Pintu Ilmu) & Asadullah",
+    period: "35 – 40 H / 656 – 661 M (4 Tahun 9 Bulan)",
+    emoji: "📚",
+    tags: ["Khalifah Keempat", "Sepupu & Menantu Nabi", "Cendekiawan Islam"],
+    chapters: [
+      {
+        title: "1. Biografi & Keberanian Sejak Kecil",
+        anak: `
+          <h4>Anak Pertama yang Masuk Islam</h4>
+          <p>Ali bin Abi Thalib adalah sepupu sekaligus menantu Nabi Muhammad SAW (suami dari Fatimah Az-Zahra). Sejak kecil, Ali diasuh langsung di rumah Nabi Muhammad SAW sehingga akhlaknya sangat mulia dan cerdas.</p>
+          <p>Ali adalah anak-anak pertama yang memeluk Islam. Saat Nabi Muhammad SAW hendak hijrah ke Madinah dan rumah beliau dikepung musuh, Ali dengan sangat berani bersedia tidur di tempat tidur Nabi untuk mengelabui musuh!</p>
+          <div class="story-highlight">🧠 <strong>Pintu Ilmu:</strong> Rasulullah SAW bersabda, "Aku adalah kota ilmu, dan Ali adalah pintunya." Ali sangat ahli dalam ilmu agama, hukum, dan sastra.</div>
+        `,
+        lengkap: `
+          <h4>Didikan Langsung Kenabian dan Ketangguhan di Medan Juang</h4>
+          <p>Ali bin Abi Thalib lahir di dalam Ka'bah di Makkah sekitar tahun 600 M (30 tahun lebih muda dari Rasulullah SAW). Sebagai putra dari paman Nabi, Abu Thalib, Ali dibesarkan langsung dalam rumah tangga Rasulullah SAW dan Khadijah r.a., menjadikannya golongan anak-anak pertama yang beriman pada usia sekitar 10 tahun.</p>
+          <p>Kepahlawanan Ali tercatat sejak malam Hijrah ketika beliau menggantikan posisi tidur Nabi di tengah kepungan algojo Quraisy, hingga seluruh peperangan besar Islam (Badar, Uhud, Khandaq, Khaibar) di mana beliau dijuluki <strong>Asadullah</strong> (Singa Allah). Beliau menikah dengan putri tercinta Nabi, Fatimah az-Zahra, yang melahirkan Hasan dan Husein.</p>
+        `
+      },
+      {
+        title: "2. Kepemimpinan di Masa Ujian Berat",
+        anak: `
+          <h4>Memimpin dengan Sabar di Tengah Perselisihan</h4>
+          <p>Setelah Khalifah Utsman wafat, para sahabat di Madinah meminta Ali bin Abi Thalib menjadi Khalifah keempat. Awalnya Ali merasa berat, tetapi demi menyelamatkan persatuan umat Islam, beliau akhirnya bersedia.</p>
+          <p>Selama memimpin, Ali memindahkan pusat pemerintahan dari Madinah ke kota <strong>Kufah</strong> (di Irak) agar lebih mudah mengatur wilayah Islam yang luas. Ali selalu mengajarkan agar sesama Muslim tidak mudah terpecah belah oleh adu domba.</p>
+        `,
+        lengkap: `
+          <h4>Konsolidasi Negara dan Dinamika Konflik Internal</h4>
+          <p>Ali dibaiat sebagai khalifah pada 25 Dzulhijjah 35 H di tengah situasi krisis pasca terbunuhnya Utsman. Kebijakan pertama Ali adalah mengganti para gubernur daerah yang dianggap memicu ketidakpuasan publik serta menarik kembali tanah-tanah negara yang dibagikan secara tidak sah ke kas Baitul Mal.</p>
+          <p>Namun, perbedaan pandangan mengenai waktu dan mekanisme penegakan hukum terhadap para pembunuh Utsman memicu konflik internal yang menyedihkan dalam sejarah Islam, yakni <strong>Perang Jamal</strong> (36 H) dan <strong>Perang Shiffin</strong> (37 H) melawan Gubernur Syam, Muawiyah bin Abi Sufyan, yang berujung pada peristiwa <em>Tahkim</em> (arbitrase) dan munculnya kelompok ekstrem Khawarij.</p>
+        `
+      },
+      {
+        title: "3. Kemajuan Ilmu Pengetahuan & Bahasa Arab",
+        anak: `
+          <h4>Meletakkan Dasar Ilmu Tata Bahasa Arab</h4>
+          <p>Meskipun sibuk menghadapi berbagai ujian pemerintahan, Ali bin Abi Thalib sangat peduli dengan pendidikan. Banyak orang dari luar Arab yang baru masuk Islam sering salah membaca tulisan Arab karena dulu huruf Arab belum memiliki tanda baca (harakat).</p>
+          <p>Ali kemudian memerintahkan seorang ulama bernama <strong>Abu Al-Aswad Ad-Du'ali</strong> untuk menyusun aturan tata bahasa Arab (Ilmu Nahwu) agar semua orang bisa membaca Al-Qur'an dengan benar dan mudah.</p>
+        `,
+        lengkap: `
+          <h4>Peletak Dasar Ilmu Nahwu dan Khazanah Intelektual</h4>
+          <p>Akibat interaksi intensif antara bangsa Arab dan bangsa-bangsa non-Arab (Ajam) di wilayah taklukan baru, mulai muncul fenomena kesalahan pelafalan bahasa Arab (<em>lahn</em>) yang dikhawatirkan merusak pemahaman terhadap Al-Qur'an.</p>
+          <p>Khalifah Ali bin Abi Thalib merumuskan kaidah dasar pembagian kata dalam bahasa Arab (Isim, Fi'il, Harf) lalu menugaskan muridnya, <strong>Abu al-Aswad ad-Du'ali</strong>, untuk mengembangkan sistem <strong>Ilmu Nahwu</strong> serta tanda baca titik sebagai penanda harakat. Pemikiran, khotbah, dan nasihat hukum Ali kemudian dihimpun oleh para ulama dalam karya sastra klasik terkenal bertajuk <em>Nahjul Balaghah</em>.</p>
+        `
+      },
+      {
+        title: "4. Syahidnya Ali & Akhir Masa Khulafaur Rasyidin",
+        anak: `
+          <h4>Wafat di Bulan Ramadhan yang Mulia</h4>
+          <p>Pada tanggal 17 Ramadhan tahun 40 Hijriah, saat Ali bin Abi Thalib berjalan menuju masjid di Kufah untuk mengumandangkan azan dan memimpin shalat Subuh, beliau diserang dengan pedang beracun oleh seorang pemberontak bernama Abdurrahman bin Muljam.</p>
+          <p>Ali wafat dua hari kemudian pada tanggal 19 Ramadhan dalam usia 63 tahun. Dengan wafatnya Ali bin Abi Thalib, berakhirlah masa kepemimpinan <strong>Khulafaur Rasyidin</strong> yang penuh keteladanan.</p>
+        `,
+        lengkap: `
+          <h4>Tragedi Subuh Ramadhan dan Penutup Era Khulafaur Rasyidin</h4>
+          <p>Kelompok ekstrem Khawarij yang memisahkan diri pasca peristiwa Tahkim merancang konspirasi untuk membunuh tiga tokoh utama sekaligus: Ali bin Abi Thalib di Kufah, Muawiyah bin Abi Sufyan di Damaskus, dan Amr bin al-Ash di Mesir.</p>
+          <p>Pada fajar 17 Ramadhan 40 H (Januari 661 M), Abdurrahman bin Muljam berhasil menebas kening Ali bin Abi Thalib dengan pedang beracun saat beliau membangunkan warga untuk shalat Subuh di Masjid Agung Kufah. Sebelum wafat pada 21 Ramadhan 40 H, Ali berwasiat kepada putranya, Hasan, agar memperlakukan tawanan (pelaku) secara adil sesuai hukum qishash tanpa menyiksa. Wafatnya Ali menandai berakhirnya era Khulafaur Rasyidin selama 30 tahun sebagaimana dinubuatkan oleh Rasulullah SAW.</p>
+        `
+      }
+    ]
+  }
+];
+
+/* ================= DATA KUIS SEJARAH (10 SOAL) ================= */
+const QUIZ_DATA = [
+  { q: "Siapakah laki-laki dewasa pertama yang memeluk Islam dan mendapat gelar Ash-Shiddiq?", opts: ["Umar bin Khattab", "Abu Bakar", "Utsman bin Affan", "Ali bin Abi Thalib"], ans: 1, exp: "Abu Bakar Ash-Shiddiq adalah laki-laki dewasa pertama yang membenarkan risalah Nabi Muhammad SAW tanpa ragu." },
+  { q: "Di tempat manakah kaum Muhajirin dan Anshar bermusyawarah membaiat Abu Bakar sebagai khalifah pertama?", opts: ["Darul Arqam", "Tsaqifah Bani Sa'idah", "Masjid Quba", "Bukit Shafa"], ans: 1, exp: "Musyawarah pemilihan khalifah pertama berlangsung di balai pertemuan Tsaqifah Bani Sa'idah." },
+  { q: "Siapakah sahabat yang ditugaskan Abu Bakar dan Utsman untuk memimpin tim kodifikasi Al-Qur'an?", opts: ["Khalid bin Walid", "Bilal bin Rabah", "Zaid bin Tsabit", "Salman Al-Farisi"], ans: 2, exp: "Zaid bin Tsabit adalah penulis wahyu Nabi yang dipercaya memimpin penghimpunan dan standarisasi mushaf Al-Qur'an." },
+  { q: "Khalifah manakah yang menetapkan awal penanggalan Kalender Hijriah dan mendirikan lembaga Baitul Mal?", opts: ["Umar bin Khattab", "Abu Bakar", "Ali bin Abi Thalib", "Utsman bin Affan"], ans: 0, exp: "Umar bin Khattab melakukan modernisasi administrasi negara termasuk menetapkan tahun 1 Hijriah berdasarkan peristiwa Hijrah Nabi." },
+  { q: "Apa nama piagam jaminan keamanan yang diberikan Umar bin Khattab saat membebaskan kota Yerusalem (Baitul Maqdis)?", opts: ["Piagam Madinah", "Perjanjian Hudaibiyah", "Al-Uhda Al-Umariyah", "Deklarasi Thaif"], ans: 2, exp: "Al-Uhda Al-Umariyah menjamin keselamatan jiwa, harta, dan kebebasan beribadah penduduk Yerusalem." },
+  { q: "Mengapa Khalifah Utsman bin Affan dijuluki Dzun Nurain (Pemilik Dua Cahaya)?", opts: ["Memimpin selama dua periode", "Menikahi dua putri Rasulullah SAW", "Membebaskan dua benua", "Menghafal dua kitab suci"], ans: 1, exp: "Utsman menikahi Ruqayyah r.a. dan setelah wafatnya beliau menikahi Ummu Kultsum r.a., keduanya putri Nabi Muhammad SAW." },
+  { q: "Sumur air bersih di Madinah yang dibeli oleh Utsman bin Affan lalu diwakafkan gratis untuk seluruh warga adalah...", opts: ["Sumur Zamzam", "Sumur Raumah", "Sumur Badar", "Sumur Khaibar"], ans: 1, exp: "Sumur Raumah dibeli Utsman dari pemiliknya dengan harga tinggi dan diwakafkan bagi kaum Muslimin." },
+  { q: "Pertempuran laut pertama dalam sejarah Islam pada masa Khalifah Utsman bin Affan dikenal dengan nama...", opts: ["Perang Yamamah", "Perang Dzatus Shawari", "Perang Nahawand", "Perang Yarmuk"], ans: 1, exp: "Perang Dzatus Shawari (Pertempuran Tiang Kapal) tahun 34 H menandai kejayaan armada maritim Islam pertama." },
+  { q: "Ke kota manakah Khalifah Ali bin Abi Thalib memindahkan pusat pemerintahan dari Madinah?", opts: ["Damaskus", "Baghdad", "Kufah", "Kairo"], ans: 2, exp: "Ali bin Abi Thalib memindahkan ibu kota pemerintahan ke Kufah (Irak) untuk memudahkan koordinasi wilayah." },
+  { q: "Siapakah ulama yang diperintahkan oleh Khalifah Ali bin Abi Thalib untuk menyusun kaidah Ilmu Nahwu (tata bahasa Arab)?", opts: ["Abu al-Aswad ad-Du'ali", "Imam Sibawaih", "Ibnu Khaldun", "Abu Musa al-Asy'ari"], ans: 0, exp: "Abu al-Aswad ad-Du'ali menyusun dasar-dasar Ilmu Nahwu atas arahan langsung Khalifah Ali bin Abi Thalib." }
+];
+
+/* ================= STATE & DATABASE MANAGEMENT (SUPABASE + LOCAL FALLBACK) ================= */
+let langMode = 'anak';
+let activeKhalifah = 1;
+let activeChapter = 0;
+let currentQuizIdx = 0;
+let activeChatPartner = null;
+let currentUser = null; // Logged in user object
+
+// Guest session state (hilang jika refresh/keluar jika tidak login)
+let guestState = {
+  stars: 0,
+  readChapters: [],
+  answeredQuizzes: []
+};
+
+/* ================= LOAD SITE SETTINGS (SUPABASE + LOCALSTORAGE) ================= */
+async function loadSiteSettings() {
+  const defaultCfg = {
+    siteTitle: "Jejak Khulafaur Rasyidin",
+    siteSubtitle: "Ensiklopedia Sejarah Islam Interaktif • Semua Usia",
+    logoDataUrl: "",
+    groupName: "Kelompok Studi Sejarah Peradaban Islam",
+    lecturerName: "Dr. H. Ahmad Syafii, M.Ag.",
+    members: [
+      { name: "Anggota 1 (Atur di Panel Admin & Owner)", nim: "20260001" },
+      { name: "Anggota 2 (Atur di Panel Admin & Owner)", nim: "20260002" }
+    ]
+  };
+
+  let cfg = JSON.parse(localStorage.getItem('kr_site_config') || 'null');
+
+  try {
+    const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    if (!error && data) {
+      cfg = {
+        siteTitle: data.site_title || defaultCfg.siteTitle,
+        siteSubtitle: data.site_subtitle || defaultCfg.siteSubtitle,
+        logoDataUrl: data.logo_data_url || "",
+        groupName: data.group_name || defaultCfg.groupName,
+        lecturerName: data.lecturer_name || defaultCfg.lecturerName,
+        members: Array.isArray(data.members) ? data.members : defaultCfg.members
+      };
+      localStorage.setItem('kr_site_config', JSON.stringify(cfg));
+    }
+  } catch (err) {
+    console.warn("Menggunakan cache lokal pengaturan situs:", err);
+  }
+
+  const finalCfg = cfg ? { ...defaultCfg, ...cfg } : defaultCfg;
+  document.getElementById('siteTitle').innerText = finalCfg.siteTitle;
+  document.getElementById('siteSubtitle').innerText = finalCfg.siteSubtitle;
+  document.getElementById('groupNameDisplay').innerText = finalCfg.groupName;
+  document.getElementById('lecturerDisplay').innerText = finalCfg.lecturerName || "Belum diatur oleh Admin & Owner";
+  document.getElementById('footerCopyright').innerText = `© 2026 ${finalCfg.siteTitle} • ${finalCfg.groupName}`;
+
+  if (finalCfg.logoDataUrl) {
+    document.getElementById('siteLogo').innerHTML = `<img src="${finalCfg.logoDataUrl}" alt="Logo">`;
+    document.getElementById('footerLogo').innerHTML = `<img src="${finalCfg.logoDataUrl}" alt="Logo">`;
+  }
+
+  const membersContainer = document.getElementById('groupMembersDisplay');
+  if (finalCfg.members && finalCfg.members.length > 0) {
+    membersContainer.innerHTML = finalCfg.members.map((m, i) => `
+      <div class="member-pill">
+        <strong>${i + 1}. ${escapeHtml(m.name)}</strong>
+        <span>NIM: ${escapeHtml(m.nim)}</span>
+      </div>
+    `).join('');
+  } else {
+    membersContainer.innerHTML = `<div class="member-pill"><span>Belum ada data anggota kelompok.</span></div>`;
+  }
+}
+
+/* ================= USER SESSION & PROGRESS SYNC ================= */
+async function restoreSessionUser() {
+  const savedUname = sessionStorage.getItem('kr_logged_user');
+  if (!savedUname) {
+    refreshUIState();
+    return;
+  }
+
+  // Cek di Supabase dulu
+  try {
+    const { data, error } = await sb.from('readers').select('*').eq('username', savedUname).maybeSingle();
+    if (!error && data) {
+      currentUser = {
+        id: data.id,
+        fullname: data.fullname,
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        stars: data.stars || 0,
+        readChapters: Array.isArray(data.read_chapters) ? data.read_chapters : [],
+        answeredQuizzes: Array.isArray(data.answered_quizzes) ? data.answered_quizzes : [],
+        createdAt: data.created_at
+      };
+      syncUserToLocalCache(currentUser);
+      refreshUIState();
+      return;
+    }
+  } catch (e) {}
+
+  // Fallback ke localStorage
+  const localUsers = JSON.parse(localStorage.getItem('kr_users_db') || '[]');
+  const found = localUsers.find(u => u.username === savedUname);
+  if (found) currentUser = found;
+  refreshUIState();
+}
+
+function syncUserToLocalCache(userObj) {
+  const users = JSON.parse(localStorage.getItem('kr_users_db') || '[]');
+  const idx = users.findIndex(u => u.username === userObj.username);
+  if (idx !== -1) users[idx] = userObj;
+  else users.push(userObj);
+  localStorage.setItem('kr_users_db', JSON.stringify(users));
+}
+
+async function persistUserProgress(userObj) {
+  syncUserToLocalCache(userObj);
+  try {
+    await sb.from('readers').update({
+      stars: userObj.stars,
+      read_chapters: userObj.readChapters,
+      answered_quizzes: userObj.answeredQuizzes
+    }).eq('username', userObj.username);
+  } catch (e) {
+    console.warn("Gagal sinkronisasi progres ke cloud:", e);
+  }
+}
+
+function getActiveProgress() {
+  if (currentUser) {
+    return {
+      isMember: true,
+      stars: currentUser.stars || 0,
+      readChapters: currentUser.readChapters || [],
+      answeredQuizzes: currentUser.answeredQuizzes || []
+    };
+  }
+  return {
+    isMember: false,
+    stars: guestState.stars,
+    readChapters: guestState.readChapters,
+    answeredQuizzes: guestState.answeredQuizzes
+  };
+}
+
+async function addStarsToActiveUser(amount, markerType, markerId) {
+  if (currentUser) {
+    if (markerType === 'chapter') {
+      if (!currentUser.readChapters) currentUser.readChapters = [];
+      if (currentUser.readChapters.includes(markerId)) return false;
+      currentUser.readChapters.push(markerId);
+    } else if (markerType === 'quiz') {
+      if (!currentUser.answeredQuizzes) currentUser.answeredQuizzes = [];
+      if (currentUser.answeredQuizzes.includes(markerId)) return false;
+      currentUser.answeredQuizzes.push(markerId);
+    }
+    currentUser.stars = (currentUser.stars || 0) + amount;
+    await persistUserProgress(currentUser);
+  } else {
+    if (markerType === 'chapter') {
+      if (guestState.readChapters.includes(markerId)) return false;
+      guestState.readChapters.push(markerId);
+    } else if (markerType === 'quiz') {
+      if (guestState.answeredQuizzes.includes(markerId)) return false;
+      guestState.answeredQuizzes.push(markerId);
+    }
+    guestState.stars += amount;
+  }
+  refreshUIState();
+  return true;
+}
+
+function refreshUIState() {
+  const prog = getActiveProgress();
+
+  if (currentUser) {
+    document.getElementById('userGreeting').innerHTML = `👋 Halo, <strong>${escapeHtml(currentUser.fullname)}</strong> (@${escapeHtml(currentUser.username)}) — Progres Anda tersimpan otomatis.`;
+    document.getElementById('modeBadge').innerText = "AKUN TERDAFTAR";
+    document.getElementById('modeBadge').className = "badge-mode badge-member";
+    document.getElementById('authTriggerBtn').style.display = "none";
+    document.getElementById('logoutBtn').style.display = "inline-flex";
+  } else {
+    document.getElementById('userGreeting').innerHTML = `👋 Anda sedang membaca dalam <strong>Mode Tamu</strong> (Data & bintang tidak tersimpan permanen).`;
+    document.getElementById('modeBadge').innerText = "MODE TAMU";
+    document.getElementById('modeBadge').className = "badge-mode badge-guest";
+    document.getElementById('authTriggerBtn').style.display = "inline-flex";
+    document.getElementById('logoutBtn').style.display = "none";
+  }
+
+  const stars = prog.stars;
+  document.getElementById('starTotal').innerText = stars;
+  document.getElementById('navStarCount').innerText = stars;
+  const pct = Math.min(100, Math.round((stars / 50) * 100));
+  document.getElementById('starBar').style.width = pct + "%";
+  document.getElementById('starProgressText').innerText = `${stars} / 50 ⭐`;
+
+  const chatBtn = document.getElementById('chatNavBtn');
+  if (currentUser && stars >= 50) {
+    chatBtn.className = "nav-btn chat-unlocked";
+    chatBtn.innerHTML = `💬 Ruang Obrolan (Terbuka • ${stars} ⭐)`;
+    document.getElementById('starSubtext').innerText = "Selamat! Fitur Obrolan Antar Pembaca telah terbuka untuk akun Anda.";
+  } else {
+    chatBtn.className = "nav-btn chat-locked";
+    chatBtn.innerHTML = `🔒 Obrolan (${stars}/50 ⭐)`;
+    document.getElementById('starSubtext').innerText = currentUser
+      ? `Kumpulkan ${Math.max(0, 50 - stars)} bintang lagi dari membaca cerita & kuis untuk membuka fitur Obrolan!`
+      : "Login/Daftar & kumpulkan 50 bintang untuk membuka fitur Obrolan Antar Pembaca.";
+  }
+
+  renderKhalifahGrid();
+  renderReader();
+}
+
+/* ================= READER & LANGUAGE MODE ================= */
+function setLanguageMode(mode) {
+  langMode = mode;
+  document.getElementById('btnModeAnak').classList.toggle('active', mode === 'anak');
+  document.getElementById('btnModeLengkap').classList.toggle('active', mode === 'lengkap');
+  renderReader();
+}
+
+function renderKhalifahGrid() {
+  const prog = getActiveProgress();
+  const grid = document.getElementById('khalifahGrid');
+  grid.innerHTML = KHALIFAH_DATA.map(k => {
+    const readCount = k.chapters.filter((_, idx) => prog.readChapters.includes(`${k.id}-${idx}`)).length;
+    const isDone = readCount === k.chapters.length;
+    return `
+      <div class="k-card ${k.id === activeKhalifah ? 'active' : ''}" onclick="selectKhalifah(${k.id})">
+        <span class="k-num">#${k.id}</span>
+        <span class="k-status" title="Progres Bab">${isDone ? '✅' : `${readCount}/${k.chapters.length}`}</span>
+        <div>
+          <div class="k-avatar">${k.emoji}</div>
+          <h3>${k.name}</h3>
+          <div class="k-gelar">${k.gelar}</div>
+        </div>
+        <div class="k-period">${k.period}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectKhalifah(id) {
+  activeKhalifah = id;
+  activeChapter = 0;
+  renderKhalifahGrid();
+  renderReader();
+}
+
+function selectChapter(idx) {
+  activeChapter = idx;
+  renderReader();
+}
+
+function renderReader() {
+  const k = KHALIFAH_DATA.find(item => item.id === activeKhalifah);
+  const chap = k.chapters[activeChapter];
+  const prog = getActiveProgress();
+  const markerId = `${k.id}-${activeChapter}`;
+  const isRead = prog.readChapters.includes(markerId);
+
+  document.getElementById('rEmoji').innerText = k.emoji;
+  document.getElementById('rName').innerText = `${k.name} (${k.fullName})`;
+  document.getElementById('rTags').innerHTML = [
+    `<span class="meta-tag">⏳ ${k.period}</span>`,
+    ...k.tags.map(t => `<span class="meta-tag">${t}</span>`)
+  ].join('');
+
+  document.getElementById('chapterTabs').innerHTML = k.chapters.map((c, idx) => {
+    const cRead = prog.readChapters.includes(`${k.id}-${idx}`);
+    return `<button class="chap-btn ${idx === activeChapter ? 'active' : ''}" onclick="selectChapter(${idx})">${cRead ? '✅ ' : ''}${c.title}</button>`;
+  }).join('');
+
+  document.getElementById('storyContent').innerHTML = langMode === 'anak' ? chap.anak : chap.lengkap;
+
+  const claimBtn = document.getElementById('claimChapterBtn');
+  const statusInfo = document.getElementById('chapterStatusInfo');
+  if (isRead) {
+    claimBtn.disabled = true;
+    claimBtn.style.opacity = "0.6";
+    claimBtn.innerText = "✅ Bab Ini Sudah Dibaca (+5 ⭐)";
+    statusInfo.innerText = "Bintang untuk bab ini sudah Anda klaim.";
+  } else {
+    claimBtn.disabled = false;
+    claimBtn.style.opacity = "1";
+    claimBtn.innerText = "⭐ Tandai Selesai Dibaca (+5 Bintang)";
+    statusInfo.innerText = "Klik tombol di kanan setelah selesai membaca untuk mendapatkan +5 Bintang.";
+  }
+}
+
+async function claimChapterStar() {
+  const markerId = `${activeKhalifah}-${activeChapter}`;
+  const added = await addStarsToActiveUser(5, 'chapter', markerId);
+  if (added) {
+    alert("Hebat! Anda mendapatkan +5 Bintang dari membaca sejarah Khulafaur Rasyidin! ⭐");
+  }
+}
+
+function nextChapter() {
+  const k = KHALIFAH_DATA.find(item => item.id === activeKhalifah);
+  if (activeChapter < k.chapters.length - 1) {
+    activeChapter++;
+  } else if (activeKhalifah < KHALIFAH_DATA.length) {
+    activeKhalifah++;
+    activeChapter = 0;
+  } else {
+    activeKhalifah = 1;
+    activeChapter = 0;
+  }
+  renderKhalifahGrid();
+  renderReader();
+  scrollToEl('readerBox');
+}
+
+/* ================= TEXT TO SPEECH ================= */
+function speakCurrentChapter() {
+  const text = document.getElementById('storyContent').innerText;
+  try {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'id-ID';
+    utter.rate = 0.95;
+    speechSynthesis.speak(utter);
+  } catch (e) {
+    alert("Browser Anda belum mendukung fitur pembaca suara otomatis.");
+  }
+}
+function stopSpeech() {
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+
+/* ================= QUIZ ENGINE ================= */
+function renderQuiz() {
+  const q = QUIZ_DATA[currentQuizIdx];
+  const prog = getActiveProgress();
+  const alreadyCorrect = prog.answeredQuizzes.includes(currentQuizIdx);
+
+  document.getElementById('qIdxDisplay').innerText = currentQuizIdx + 1;
+  document.getElementById('qTotalDisplay').innerText = QUIZ_DATA.length;
+  document.getElementById('quizQuestion').innerText = q.q;
+  document.getElementById('quizFeedback').innerHTML = alreadyCorrect
+    ? `<span style="color:var(--success);">✅ Anda sudah menjawab benar soal ini (+5 ⭐).</span>`
+    : `<span style="color:var(--muted);">Pilih salah satu jawaban yang paling tepat.</span>`;
+
+  document.getElementById('quizOptions').innerHTML = q.opts.map((opt, idx) => `
+    <button class="opt-btn" onclick="submitQuizAnswer(${idx}, this)">${String.fromCharCode(65 + idx)}. ${opt}</button>
+  `).join('');
+}
+
+async function submitQuizAnswer(idx, btn) {
+  const q = QUIZ_DATA[currentQuizIdx];
+  const allBtns = document.querySelectorAll('#quizOptions .opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    const added = await addStarsToActiveUser(5, 'quiz', currentQuizIdx);
+    document.getElementById('quizFeedback').innerHTML = `<span style="color:var(--success);">🎉 Jawaban Benar! ${added ? '(+5 Bintang ditambahkan!)' : ''} — ${q.exp}</span>`;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('correct');
+    document.getElementById('quizFeedback').innerHTML = `<span style="color:var(--danger);">❌ Kurang tepat. Jawaban yang benar adalah <strong>${q.opts[q.ans]}</strong>. ${q.exp}</span>`;
+  }
+}
+
+function nextQuiz() {
+  currentQuizIdx = (currentQuizIdx + 1) % QUIZ_DATA.length;
+  renderQuiz();
+}
+
+/* ================= AUTHENTICATION (LOGIN / REGISTER / GUEST) ================= */
+function openAuthModal() {
+  document.getElementById('authModal').classList.add('open');
+}
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('open');
+}
+function switchAuthTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tabLoginBtn').className = tab === 'login' ? 'nav-btn primary' : 'nav-btn';
+  document.getElementById('tabRegBtn').className = tab === 'register' ? 'nav-btn primary' : 'nav-btn';
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmitReg');
+  btn.disabled = true;
+  btn.innerText = "Mendaftarkan...";
+
+  const fullname = document.getElementById('regFullname').value.trim();
+  const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+
+  const newUserPayload = {
+    fullname,
+    username,
+    email,
+    password, // Password tidak terenkripsi sesuai permintaan
+    stars: guestState.stars,
+    read_chapters: [...guestState.readChapters],
+    answered_quizzes: [...guestState.answeredQuizzes]
+  };
+
+  try {
+    const { data: existing } = await sb.from('readers').select('username').eq('username', username).maybeSingle();
+    if (existing) {
+      btn.disabled = false;
+      btn.innerText = "Daftar & Simpan Progres";
+      return alert("Username sudah digunakan pembaca lain. Silakan pilih username lain.");
+    }
+
+    const { data, error } = await sb.from('readers').insert([newUserPayload]).select().single();
+    if (error) throw error;
+
+    currentUser = {
+      id: data.id,
+      fullname: data.fullname,
+      username: data.username,
+      email: data.email,
+      password: data.password,
+      stars: data.stars || 0,
+      readChapters: data.read_chapters || [],
+      answeredQuizzes: data.answered_quizzes || [],
+      createdAt: data.created_at
+    };
+    syncUserToLocalCache(currentUser);
+    sessionStorage.setItem('kr_logged_user', username);
+    closeAuthModal();
+    refreshUIState();
+    alert(`Pendaftaran berhasil! Selamat datang, ${fullname}. Progres bacaan dan bintang Anda kini tersimpan di database.`);
+  } catch (err) {
+    // Fallback local storage jika tabel Supabase belum dibuat
+    const localUsers = JSON.parse(localStorage.getItem('kr_users_db') || '[]');
+    if (localUsers.some(u => u.username === username)) {
+      btn.disabled = false;
+      btn.innerText = "Daftar & Simpan Progres";
+      return alert("Username sudah digunakan pembaca lain.");
+    }
+    const localUser = {
+      id: 'USR-' + Date.now(),
+      fullname,
+      username,
+      email,
+      password,
+      stars: guestState.stars,
+      readChapters: [...guestState.readChapters],
+      answeredQuizzes: [...guestState.answeredQuizzes],
+      createdAt: new Date().toLocaleString('id-ID')
+    };
+    localUsers.push(localUser);
+    localStorage.setItem('kr_users_db', JSON.stringify(localUsers));
+    currentUser = localUser;
+    sessionStorage.setItem('kr_logged_user', username);
+    closeAuthModal();
+    refreshUIState();
+    alert(`Pendaftaran berhasil! Selamat datang, ${fullname}.`);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Daftar & Simpan Progres";
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmitLogin');
+  btn.disabled = true;
+  btn.innerText = "Memeriksa...";
+
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+
+  try {
+    const { data, error } = await sb.from('readers').select('*').eq('username', username).eq('password', password).maybeSingle();
+    if (!error && data) {
+      currentUser = {
+        id: data.id,
+        fullname: data.fullname,
+        username: data.username,
+        email: data.email,
+        password: data.password,
+        stars: data.stars || 0,
+        readChapters: data.read_chapters || [],
+        answeredQuizzes: data.answered_quizzes || [],
+        createdAt: data.created_at
+      };
+      syncUserToLocalCache(currentUser);
+      sessionStorage.setItem('kr_logged_user', currentUser.username);
+      closeAuthModal();
+      refreshUIState();
+      btn.disabled = false;
+      btn.innerText = "Masuk Sekarang";
+      return alert(`Berhasil masuk sebagai ${currentUser.fullname}!`);
+    }
+  } catch (err) {}
+
+  // Fallback check localStorage
+  const localUsers = JSON.parse(localStorage.getItem('kr_users_db') || '[]');
+  const found = localUsers.find(u => u.username === username && u.password === password);
+  btn.disabled = false;
+  btn.innerText = "Masuk Sekarang";
+
+  if (!found) {
+    return alert("Username atau password salah! Periksa kembali akun Anda.");
+  }
+
+  currentUser = found;
+  sessionStorage.setItem('kr_logged_user', found.username);
+  closeAuthModal();
+  refreshUIState();
+  alert(`Berhasil masuk sebagai ${found.fullname}!`);
+}
+
+function continueAsGuest() {
+  currentUser = null;
+  sessionStorage.removeItem('kr_logged_user');
+  closeAuthModal();
+  refreshUIState();
+}
+
+function logoutUser() {
+  currentUser = null;
+  sessionStorage.removeItem('kr_logged_user');
+  guestState = { stars: 0, readChapters: [], answeredQuizzes: [] };
+  refreshUIState();
+  alert("Anda telah keluar dari akun dan kembali ke Mode Tamu.");
+}
+
+/* ================= CHAT FEATURE (UNLOCK >= 50 STARS, REGISTERED ONLY) ================= */
+function handleChatClick() {
+  if (!currentUser) {
+    alert("Fitur Obrolan hanya tersedia untuk pembaca yang Masuk / Daftar akun. Silakan masuk terlebih dahulu.");
+    openAuthModal();
+    return;
+  }
+  if ((currentUser.stars || 0) < 50) {
+    alert(`Bintang Anda saat ini ${currentUser.stars || 0} ⭐. Kumpulkan minimal 50 Bintang dari membaca sejarah dan menjawab kuis untuk membuka fitur Obrolan!`);
+    return;
+  }
+  openChatModal();
+}
+
+async function openChatModal() {
+  document.getElementById('chatModal').classList.add('open');
+  await renderChatUsers();
+}
+function closeChatModal() {
+  document.getElementById('chatModal').classList.remove('open');
+}
+
+async function renderChatUsers() {
+  if (!currentUser) return;
+  const keyword = document.getElementById('searchUserChat').value.trim().toLowerCase();
+  let users = JSON.parse(localStorage.getItem('kr_users_db') || '[]');
+
+  try {
+    const { data, error } = await sb.from('readers').select('username, fullname, stars');
+    if (!error && data) {
+      users = data;
+    }
+  } catch (e) {}
+
+  const filtered = users.filter(u =>
+    u.username !== currentUser.username &&
+    (u.username.toLowerCase().includes(keyword) || u.fullname.toLowerCase().includes(keyword))
+  );
+
+  const listEl = document.getElementById('chatUserList');
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px;">Tidak ada pembaca lain ditemukan.</div>`;
+    return;
+  }
+  listEl.innerHTML = filtered.map(u => `
+    <div class="user-list-item ${activeChatPartner === u.username ? 'active' : ''}" onclick="selectChatPartner('${escapeHtml(u.username)}', '${escapeHtml(u.fullname)}')">
+      <div>
+        <strong style="font-size:13px;display:block;">@${escapeHtml(u.username)}</strong>
+        <span style="font-size:11px;color:var(--muted);">${escapeHtml(u.fullname)}</span>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:var(--gold);">⭐ ${u.stars || 0}</span>
+    </div>
+  `).join('');
+}
+
+async function selectChatPartner(partnerUsername, partnerFullname) {
+  activeChatPartner = partnerUsername;
+  document.getElementById('chatPartnerName').innerText = `Obrolan dengan @${partnerUsername} (${partnerFullname || partnerUsername})`;
+  document.getElementById('chatForm').style.display = 'flex';
+  document.getElementById('clearHistoryBtn').style.display = 'inline-flex';
+  await renderChatUsers();
+  await renderChatMessages();
+}
+
+async function renderChatMessages() {
+  if (!currentUser || !activeChatPartner) return;
+  let chats = JSON.parse(localStorage.getItem('kr_chats_db') || '[]');
+
+  try {
+    const { data, error } = await sb
+      .from('reader_chats')
+      .select('*')
+      .or(`and(sender_username.eq.${currentUser.username},receiver_username.eq.${activeChatPartner}),and(sender_username.eq.${activeChatPartner},receiver_username.eq.${currentUser.username})`)
+      .order('created_at', { ascending: true });
+
+    if (!error && data) {
+      chats = data.map(row => ({
+        id: row.id,
+        from: row.sender_username,
+        to: row.receiver_username,
+        text: row.message_text,
+        time: new Date(row.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date(row.created_at).toLocaleDateString('id-ID'),
+        deletedBy: Array.isArray(row.deleted_by) ? row.deleted_by : []
+      }));
+    }
+  } catch (e) {}
+
+  const conv = chats.filter(m =>
+    ((m.from === currentUser.username && m.to === activeChatPartner) || (m.from === activeChatPartner && m.to === currentUser.username)) &&
+    !(m.deletedBy || []).includes(currentUser.username)
+  );
+
+  const box = document.getElementById('chatMessages');
+  if (conv.length === 0) {
+    box.innerHTML = `<div style="margin:auto;text-align:center;color:var(--muted);font-size:13px;">Belum ada riwayat pesan dengan @${escapeHtml(activeChatPartner)}. Mulailah menyapa!</div>`;
+    return;
+  }
+  box.innerHTML = conv.map(m => {
+    const isMe = m.from === currentUser.username;
+    return `
+      <div class="msg-bubble ${isMe ? 'msg-me' : 'msg-them'}">
+        <div>${escapeHtml(m.text)}</div>
+        <span class="msg-time">${isMe ? 'Anda' : '@' + escapeHtml(m.from)} • ${escapeHtml(m.time)}</span>
+      </div>
+    `;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChatMessage(e) {
+  e.preventDefault();
+  if (!currentUser || !activeChatPartner) return;
+  const input = document.getElementById('chatInputText');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  const localMsg = {
+    id: 'MSG-' + Date.now(),
+    from: currentUser.username,
+    to: activeChatPartner,
+    text,
+    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('id-ID'),
+    deletedBy: []
+  };
+
+  const chats = JSON.parse(localStorage.getItem('kr_chats_db') || '[]');
+  chats.push(localMsg);
+  localStorage.setItem('kr_chats_db', JSON.stringify(chats));
+
+  try {
+    await sb.from('reader_chats').insert([{
+      sender_username: currentUser.username,
+      receiver_username: activeChatPartner,
+      message_text: text,
+      deleted_by: []
+    }]);
+  } catch (err) {}
+
+  await renderChatMessages();
+}
+
+async function clearMyChatHistory() {
+  if (!currentUser || !activeChatPartner) return;
+  if (!confirm(`Hapus seluruh riwayat obrolan Anda dengan @${activeChatPartner}?`)) return;
+
+  // Update local
+  const chats = JSON.parse(localStorage.getItem('kr_chats_db') || '[]');
+  chats.forEach(m => {
+    if ((m.from === currentUser.username && m.to === activeChatPartner) || (m.from === activeChatPartner && m.to === currentUser.username)) {
+      if (!m.deletedBy) m.deletedBy = [];
+      if (!m.deletedBy.includes(currentUser.username)) m.deletedBy.push(currentUser.username);
+    }
+  });
+  localStorage.setItem('kr_chats_db', JSON.stringify(chats));
+
+  // Update Supabase
+  try {
+    const { data } = await sb
+      .from('reader_chats')
+      .select('id, deleted_by')
+      .or(`and(sender_username.eq.${currentUser.username},receiver_username.eq.${activeChatPartner}),and(sender_username.eq.${activeChatPartner},receiver_username.eq.${currentUser.username})`);
+
+    if (data && data.length > 0) {
+      for (const row of data) {
+        const arr = Array.isArray(row.deleted_by) ? row.deleted_by : [];
+        if (!arr.includes(currentUser.username)) {
+          arr.push(currentUser.username);
+          await sb.from('reader_chats').update({ deleted_by: arr }).eq('id', row.id);
+        }
+      }
+    }
+  } catch (e) {}
+
+  await renderChatMessages();
+}
+
+/* ================= HELPERS ================= */
+function scrollToEl(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+(async function bootstrap() {
+  await loadSiteSettings();
+  await restoreSessionUser();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
