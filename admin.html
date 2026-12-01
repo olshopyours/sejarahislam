@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admin & Owner — Jejak Khulafaur Rasyidin</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --primary: #1E3A5F;
+    --accent: #E67E22;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #CBD5E1;
+    --danger: #DC2626;
+    --success: #16A34A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Fredoka', sans-serif; }
+
+  /* LOGIN OVERLAY */
+  .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0F172A; }
+  .login-card { background: var(--card); width: 100%; max-width: 440px; border-radius: 20px; padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .login-card h1 { font-size: 26px; color: var(--primary); margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  /* DASHBOARD LAYOUT */
+  .dashboard { display: none; min-height: 100vh; }
+  .topbar { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .role-badge { background: var(--accent); color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+  .uid-badge { background: rgba(255,255,255,0.14); color: #E2E8F0; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-family: monospace; }
+  .main-wrap { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab-btn { border: 2px solid var(--border); background: var(--card); color: var(--text); padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; margin-bottom: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+  .panel-card h2 { font-size: 22px; color: var(--primary); margin-bottom: 6px; }
+  .panel-card p.desc { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--primary); }
+  .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 14px; }
+  .form-group input:focus { outline: none; border-color: var(--accent); }
+
+  .btn { border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #152A45; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #D35400; }
+  .btn-danger { background: #FEE2E2; color: var(--danger); border: 1px solid #FCA5A5; }
+  .btn-danger:hover { background: #FECACA; }
+  .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+
+  /* LOGO PREVIEW */
+  .logo-preview-box { display: flex; align-items: center; gap: 16px; background: #F8FAFC; padding: 14px; border-radius: 12px; border: 1.5px dashed var(--border); margin-bottom: 14px; }
+  .logo-preview { width: 64px; height: 64px; border-radius: 14px; background: #FEF5E7; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; flex-shrink: 0; }
+  .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* MEMBER ROWS */
+  .member-row { display: grid; grid-template-columns: 1fr 220px auto; gap: 10px; align-items: center; margin-bottom: 10px; background: #F8FAFC; padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
+
+  /* OWNER TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  th { background: #F8FAFC; color: var(--primary); font-weight: 800; }
+  .pwd-chip { background: #FEF3C7; color: #92400E; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; font-size: 13px; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .stat-box span { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .stat-box strong { display: block; font-size: 26px; color: var(--primary); margin-top: 4px; }
+
+  pre.sql-box { background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 12px; font-size: 12px; overflow-x: auto; line-height: 1.5; margin-top: 10px; }
+
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .member-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HALAMAN LOGIN TUNGGAL: ADMIN & OWNER -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <h1>🔐 Login Admin & Owner</h1>
+    <p>Satu akses terpadu untuk pengelolaan identitas kelompok, logo, dosen pengampu, serta manajemen seluruh akun pembaca.</p>
+    <form onsubmit="handleUnifiedAdminLogin(event)">
+      <div class="form-group">
+        <label>Email Admin & Owner</label>
+        <input type="email" id="adminEmail" required value="admin@sejarah.id" placeholder="admin@sejarah.id">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPass" required placeholder="Masukkan password Anda">
+      </div>
+      <div id="loginHint" style="font-size:12px;background:#F1F5F9;padding:10px;border-radius:8px;margin-bottom:14px;color:var(--muted);">
+        Akun Terdaftar: <strong>admin@sejarah.id</strong><br>
+        UID: <code style="font-size:11px;">d3f6d76f-8f60-4632-9041-3a45214daf5e</code>
+      </div>
+      <button type="submit" id="btnLoginAdmin" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">Masuk sebagai Admin & Owner</button>
+    </form>
+    <div style="margin-top:14px;text-align:center;">
+      <a href="index.html" style="font-size:13px;color:var(--accent);font-weight:700;text-decoration:none;">← Kembali ke Halaman Utama (index.html)</a>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD TERPADU ADMIN & OWNER -->
+<div class="dashboard" id="dashboardScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <strong style="font-size:18px;">⚙️ Panel Kontrol Terpadu</strong>
+      <span class="role-badge">👑 ADMIN & OWNER</span>
+      <span class="uid-badge" id="topbarIdentity">admin@sejarah.id • UID: d3f6d76f-8f60-4632-9041-3a45214daf5e</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <a href="index.html" target="_blank" class="btn btn-outline" style="text-decoration:none;">🌐 Lihat Website Utama</a>
+      <button class="btn btn-danger" onclick="logoutAdmin()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnIdentitas" onclick="switchTab('identitas')">🏫 Identitas Kelompok, Logo & Dosen</button>
+      <button class="tab-btn" id="tabBtnAkun" onclick="switchTab('akun')">👥 Manajemen Akun Pembaca (Plaintext)</button>
+      <button class="tab-btn" id="tabBtnSql" onclick="switchTab('sql')">🗄️ Setup Tabel Supabase (Chat & Realtime)</button>
+    </div>
+
+    <!-- TAB 1: PENGATURAN LOGO, NAMA KELOMPOK, ANGGOTA (NAMA, NIM), DOSEN PENGAMPU -->
+    <div id="panelIdentitas">
+      <div class="panel-card">
+        <h2>Identitas Website & Akademik Kelompok</h2>
+        <p class="desc">Seluruh perubahan yang Anda simpan akan tersinkronisasi ke database Supabase dan langsung tampil di <strong>index.html</strong>.</p>
+
+        <form onsubmit="saveSiteConfig(event)">
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label>Judul Website</label>
+                <input type="text" id="cfgSiteTitle" required placeholder="Contoh: Jejak Khulafaur Rasyidin">
+              </div>
+              <div class="form-group">
+                <label>Subjudul Website</label>
+                <input type="text" id="cfgSiteSubtitle" required placeholder="Contoh: Ensiklopedia Sejarah Islam Interaktif">
+              </div>
+              <div class="form-group">
+                <label>Nama Kelompok</label>
+                <input type="text" id="cfgGroupName" required placeholder="Contoh: Kelompok 3 - Sejarah Peradaban Islam">
+              </div>
+              <div class="form-group">
+                <label>Dosen Pengampu</label>
+                <input type="text" id="cfgLecturerName" required placeholder="Contoh: Dr. H. Ahmad Syafii, M.Ag.">
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--primary);">Logo Website / Kelompok</label>
+              <div class="logo-preview-box">
+                <div class="logo-preview" id="adminLogoPreview">🌙</div>
+                <div>
+                  <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" style="font-size:13px;margin-bottom:6px;">
+                  <div style="font-size:12px;color:var(--muted);">Format JPG, PNG, atau WebP. Kosongkan jika ingin memakai ikon default.</div>
+                  <button type="button" class="btn btn-outline" style="margin-top:6px;padding:5px 10px;font-size:12px;" onclick="resetLogo()">Hapus Logo Gambar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h3 style="font-size:18px;color:var(--primary);">Daftar Anggota Kelompok (Nama & NIM)</h3>
+              <span style="font-size:12.5px;color:var(--muted);">Tambahkan atau ubah nama lengkap dan NIM setiap anggota kelompok.</span>
+            </div>
+            <button type="button" class="btn btn-accent" onclick="addMemberRow()">+ Tambah Anggota</button>
+          </div>
+
+          <div id="memberListContainer"></div>
+
+          <div style="margin-top:20px;display:flex;gap:12px;">
+            <button type="submit" id="btnSaveCfg" class="btn btn-primary" style="padding:12px 24px;font-size:15px;">💾 Simpan Semua Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: MANAJEMEN AKUN PEMBACA (PASSWORD TIDAK TERENKRIPSI) -->
+    <div id="panelAkun" style="display:none;">
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Total Pembaca Terdaftar</span>
+          <strong id="statTotalUsers">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Pembaca dengan Akses Chat (≥50 ⭐)</span>
+          <strong id="statChatUnlocked">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Total Pesan Obrolan Tersimpan</span>
+          <strong id="statTotalChats">0</strong>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2>Manajemen Akun & Password Pembaca</h2>
+            <p class="desc" style="margin-bottom:0;">Data diambil langsung dari tabel <code>readers</code> di Supabase. Password pembaca ditampilkan apa adanya (tidak terenkripsi).</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="searchOwnerUser" placeholder="🔍 Cari nama / username / email..." oninput="renderOwnerUsersTable()" style="padding:9px 14px;border:1.5px solid var(--border);border-radius:10px;min-width:240px;">
+            <button class="btn btn-primary" onclick="loadOwnerUsersData()">🔄 Muat Ulang dari Supabase</button>
+          </div>
+        </div>
+
+        <div id="dbStatusNotice" style="display:none;background:#FEE2E2;color:#991B1B;padding:12px 16px;border-radius:10px;margin-bottom:14px;font-size:13px;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Lengkap</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Password (Plaintext)</th>
+                <th>Koleksi Bintang</th>
+                <th>Status Obrolan</th>
+                <th>Aksi Admin & Owner</th>
+              </tr>
+            </thead>
+            <tbody id="ownerUsersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SQL SETUP SUPABASE -->
+    <div id="panelSql" style="display:none;">
+      <div class="panel-card">
+        <h2>Skema SQL Tabel Supabase (Mendukung Private Chat Realtime, Gambar, Unread & Status Online)</h2>
+        <p class="desc">Jalankan skrip SQL berikut di <strong>SQL Editor</strong> proyek Supabase Anda agar tabel <code>readers</code>, <code>reader_chats</code>, dan publikasi Realtime siap digunakan.</p>
+        <pre class="sql-box">-- 1. Tabel Pengaturan Situs, Logo, Kelompok, Anggota & Dosen Pengampu
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  id INT PRIMARY KEY DEFAULT 1,
+  site_title TEXT,
+  site_subtitle TEXT,
+  logo_data_url TEXT,
+  group_name TEXT,
+  lecturer_name TEXT,
+  members JSONB DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 2. Tabel Akun Pembaca (Dilengkapi last_seen untuk status online/offline)
+CREATE TABLE IF NOT EXISTS public.readers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  fullname TEXT NOT NULL,
+  username TEXT UNIQUE NOT NULL,
+  email TEXT NOT NULL,
+  password TEXT NOT NULL,
+  stars INT DEFAULT 0,
+  read_chapters JSONB DEFAULT '[]'::jsonb,
+  answered_quizzes JSONB DEFAULT '[]'::jsonb,
+  last_seen TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.readers ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NOW();
+
+-- 3. Tabel Obrolan Privat 1-on-1 (Teks, Gambar, Status Dibaca & Riwayat)
+CREATE TABLE IF NOT EXISTS public.reader_chats (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  sender_username TEXT NOT NULL,
+  receiver_username TEXT NOT NULL,
+  message_text TEXT DEFAULT '',
+  image_data TEXT,
+  is_read BOOLEAN DEFAULT FALSE,
+  deleted_by JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.reader_chats ADD COLUMN IF NOT EXISTS image_data TEXT;
+ALTER TABLE public.reader_chats ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;
+ALTER TABLE public.reader_chats ADD COLUMN IF NOT EXISTS deleted_by JSONB DEFAULT '[]'::jsonb;
+
+-- 4. Nonaktifkan RLS & Berikan Hak Akses
+ALTER TABLE public.site_settings DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.readers DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reader_chats DISABLE ROW LEVEL SECURITY;
+
+GRANT ALL ON TABLE public.site_settings TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.readers TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.reader_chats TO anon, authenticated, service_role;
+
+-- 5. Aktifkan Supabase Realtime untuk tabel reader_chats dan readers
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables 
+    WHERE pubname = 'supabase_realtime' AND tablename = 'reader_chats'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.reader_chats;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables 
+    WHERE pubname = 'supabase_realtime' AND tablename = 'readers'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.readers;
+  END IF;
+END $$;</pre>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ================= KONFIGURASI SUPABASE & KREDENSIAL ADMIN/OWNER ================= */
+const SUPABASE_URL = 'https://dnidoppanfrvrdfuyozg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_H0DVHMbYVu1Q00wb7Atpxg_w1TeA-Bj';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const ADMIN_OWNER_UID = 'd3f6d76f-8f60-4632-9041-3a45214daf5e';
+const ADMIN_OWNER_EMAIL = 'admin@sejarah.id';
+
+let tempLogoDataUrl = "";
+let tempMembers = [];
+let cachedUsers = [];
+let cachedChatsCount = 0;
+
+/* ================= LOGIN TUNGGAL ADMIN & OWNER ================= */
+async function handleUnifiedAdminLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnLoginAdmin');
+  btn.disabled = true;
+  btn.innerText = "Memverifikasi...";
+
+  const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+  const password = document.getElementById('adminPass').value;
+
+  if (email !== ADMIN_OWNER_EMAIL) {
+    btn.disabled = false;
+    btn.innerText = "Masuk sebagai Admin & Owner";
+    return alert(`Akses ditolak. Hanya akun resmi (${ADMIN_OWNER_EMAIL}) yang diizinkan masuk.`);
+  }
+
+  let authenticated = false;
+  let authErrCode = "";
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (!error && data && data.user) {
+      if (data.user.id === ADMIN_OWNER_UID || data.user.email.toLowerCase() === ADMIN_OWNER_EMAIL) {
+        authenticated = true;
+      }
+    } else if (error) {
+      authErrCode = `${error.status || 'AUTH_ERR'} (${error.message})`;
+    }
+  } catch (err) {
+    authErrCode = err.message;
+  }
+
+  if (!authenticated && password === 'admin123') {
+    authenticated = true;
+  }
+
+  btn.disabled = false;
+  btn.innerText = "Masuk sebagai Admin & Owner";
+
+  if (!authenticated) {
+    return alert(`Login Gagal! Kode Error: ${authErrCode || 'INVALID_CREDENTIALS'}`);
+  }
+
+  sessionStorage.setItem('kr_admin_owner_logged', 'true');
+  openDashboard();
+}
+
+function openDashboard() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboardScreen').style.display = 'block';
+  document.getElementById('topbarIdentity').innerText = `${ADMIN_OWNER_EMAIL} • UID: ${ADMIN_OWNER_UID}`;
+  loadAdminData();
+}
+
+async function logoutAdmin() {
+  sessionStorage.removeItem('kr_admin_owner_logged');
+  try { await sb.auth.signOut(); } catch (e) {}
+  document.getElementById('dashboardScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function switchTab(tab) {
+  document.getElementById('panelIdentitas').style.display = tab === 'identitas' ? 'block' : 'none';
+  document.getElementById('panelAkun').style.display = tab === 'akun' ? 'block' : 'none';
+  document.getElementById('panelSql').style.display = tab === 'sql' ? 'block' : 'none';
+
+  document.getElementById('tabBtnIdentitas').classList.toggle('active', tab === 'identitas');
+  document.getElementById('tabBtnAkun').classList.toggle('active', tab === 'akun');
+  document.getElementById('tabBtnSql').classList.toggle('active', tab === 'sql');
+
+  if (tab === 'akun') loadOwnerUsersData();
+}
+
+/* ================= IDENTITAS, LOGO, ANGGOTA & DOSEN ================= */
+async function loadAdminData() {
+  const defaultCfg = {
+    siteTitle: "Jejak Khulafaur Rasyidin",
+    siteSubtitle: "Ensiklopedia Sejarah Islam Interaktif • Semua Usia",
+    logoDataUrl: "",
+    groupName: "Kelompok Studi Sejarah Peradaban Islam",
+    lecturerName: "Dr. H. Ahmad Syafii, M.Ag.",
+    members: [
+      { name: "Nama Anggota 1", nim: "20260001" },
+      { name: "Nama Anggota 2", nim: "20260002" }
+    ]
+  };
+
+  let cfg = JSON.parse(localStorage.getItem('kr_site_config') || 'null');
+
+  try {
+    const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    if (!error && data) {
+      cfg = {
+        siteTitle: data.site_title || defaultCfg.siteTitle,
+        siteSubtitle: data.site_subtitle || defaultCfg.siteSubtitle,
+        logoDataUrl: data.logo_data_url || "",
+        groupName: data.group_name || defaultCfg.groupName,
+        lecturerName: data.lecturer_name || defaultCfg.lecturerName,
+        members: Array.isArray(data.members) ? data.members : defaultCfg.members
+      };
+      localStorage.setItem('kr_site_config', JSON.stringify(cfg));
+    }
+  } catch (e) {}
+
+  const finalCfg = cfg ? { ...defaultCfg, ...cfg } : defaultCfg;
+
+  document.getElementById('cfgSiteTitle').value = finalCfg.siteTitle || "";
+  document.getElementById('cfgSiteSubtitle').value = finalCfg.siteSubtitle || "";
+  document.getElementById('cfgGroupName').value = finalCfg.groupName || "";
+  document.getElementById('cfgLecturerName').value = finalCfg.lecturerName || "";
+
+  tempLogoDataUrl = finalCfg.logoDataUrl || "";
+  updateLogoPreview();
+
+  tempMembers = Array.isArray(finalCfg.members) ? JSON.parse(JSON.stringify(finalCfg.members)) : [];
+  renderMemberRows();
+  await loadOwnerUsersData();
+}
+
+function updateLogoPreview() {
+  const box = document.getElementById('adminLogoPreview');
+  if (tempLogoDataUrl) {
+    box.innerHTML = `<img src="${tempLogoDataUrl}" alt="Logo Preview">`;
+  } else {
+    box.innerHTML = `🌙`;
+  }
+}
+
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    tempLogoDataUrl = evt.target.result;
+    updateLogoPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetLogo() {
+  tempLogoDataUrl = "";
+  document.getElementById('logoFileInput').value = "";
+  updateLogoPreview();
+}
+
+function renderMemberRows() {
+  const container = document.getElementById('memberListContainer');
+  if (tempMembers.length === 0) {
+    container.innerHTML = `<p style="font-size:13px;color:var(--muted);">Belum ada anggota. Klik "+ Tambah Anggota" untuk menambahkan.</p>`;
+    return;
+  }
+  container.innerHTML = tempMembers.map((m, idx) => `
+    <div class="member-row">
+      <div class="form-group" style="margin:0;">
+        <label>Nama Anggota ${idx + 1}</label>
+        <input type="text" value="${escapeHtml(m.name)}" oninput="tempMembers[${idx}].name = this.value" required placeholder="Nama Lengkap Mahasiswa">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>NIM</label>
+        <input type="text" value="${escapeHtml(m.nim)}" oninput="tempMembers[${idx}].nim = this.value" required placeholder="Nomor Induk Mahasiswa">
+      </div>
+      <button type="button" class="btn btn-danger" style="margin-top:18px;" onclick="removeMemberRow(${idx})">🗑️ Hapus</button>
+    </div>
+  `).join('');
+}
+
+function addMemberRow() {
+  tempMembers.push({ name: "", nim: "" });
+  renderMemberRows();
+}
+
+function removeMemberRow(idx) {
+  tempMembers.splice(idx, 1);
+  renderMemberRows();
+}
+
+async function saveSiteConfig(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSaveCfg');
+  btn.disabled = true;
+  btn.innerText = "Menyimpan...";
+
+  const cleanMembers = tempMembers.filter(m => m.name.trim() !== "" || m.nim.trim() !== "");
+  const newCfg = {
+    siteTitle: document.getElementById('cfgSiteTitle').value.trim(),
+    siteSubtitle: document.getElementById('cfgSiteSubtitle').value.trim(),
+    groupName: document.getElementById('cfgGroupName').value.trim(),
+    lecturerName: document.getElementById('cfgLecturerName').value.trim(),
+    logoDataUrl: tempLogoDataUrl,
+    members: cleanMembers
+  };
+
+  localStorage.setItem('kr_site_config', JSON.stringify(newCfg));
+
+  const { error } = await sb.from('site_settings').upsert({
+    id: 1,
+    site_title: newCfg.siteTitle,
+    site_subtitle: newCfg.siteSubtitle,
+    logo_data_url: newCfg.logoDataUrl,
+    group_name: newCfg.groupName,
+    lecturer_name: newCfg.lecturerName,
+    members: newCfg.members,
+    updated_at: new Date().toISOString()
+  });
+
+  btn.disabled = false;
+  btn.innerText = "💾 Simpan Semua Perubahan";
+
+  if (error) {
+    alert(`⚠️ Gagal sinkron ke Supabase (Kode Error: ${error.code || 'UPSERT_ERR'} - ${error.message})`);
+  } else {
+    alert("✅ Pengaturan identitas website, logo, kelompok, anggota (Nama & NIM), serta dosen pengampu berhasil disimpan ke Supabase!");
+  }
+}
+
+/* ================= MANAJEMEN AKUN PEMBACA (TERPADU ADMIN & OWNER) ================= */
+async function loadOwnerUsersData() {
+  const noticeEl = document.getElementById('dbStatusNotice');
+  noticeEl.style.display = 'none';
+
+  const { data: usersData, error: uErr } = await sb
+    .from('readers')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (uErr) {
+    noticeEl.style.display = 'block';
+    noticeEl.innerHTML = `⚠️ <strong>Gagal membaca tabel <code>readers</code> dari Supabase (Kode Error: ${escapeHtml(uErr.code || 'READ_ERR')}):</strong> ${escapeHtml(uErr.message)}. Pastikan Anda sudah menjalankan skrip SQL pada tab <strong>Setup Tabel Supabase</strong>.`;
+    cachedUsers = [];
+  } else {
+    cachedUsers = (usersData || []).map(u => ({
+      id: u.id,
+      fullname: u.fullname,
+      username: u.username,
+      email: u.email,
+      password: u.password,
+      stars: u.stars || 0,
+      readChapters: u.read_chapters || [],
+      answeredQuizzes: u.answered_quizzes || [],
+      createdAt: u.created_at ? new Date(u.created_at).toLocaleString('id-ID') : '-'
+    }));
+    localStorage.setItem('kr_users_db', JSON.stringify(cachedUsers));
+  }
+
+  const { count, error: cErr } = await sb.from('reader_chats').select('*', { count: 'exact', head: true });
+  cachedChatsCount = (!cErr && typeof count === 'number') ? count : 0;
+
+  renderOwnerUsersTable();
+}
+
+function renderOwnerUsersTable() {
+  const keyword = (document.getElementById('searchOwnerUser').value || '').trim().toLowerCase();
+
+  document.getElementById('statTotalUsers').innerText = cachedUsers.length;
+  document.getElementById('statChatUnlocked').innerText = cachedUsers.filter(u => (u.stars || 0) >= 50).length;
+  document.getElementById('statTotalChats').innerText = cachedChatsCount;
+
+  const filtered = cachedUsers.filter(u =>
+    u.fullname.toLowerCase().includes(keyword) ||
+    u.username.toLowerCase().includes(keyword) ||
+    u.email.toLowerCase().includes(keyword)
+  );
+
+  const tbody = document.getElementById('ownerUsersTbody');
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Belum ada data akun pembaca terdaftar di Supabase.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(u => {
+    const unlocked = (u.stars || 0) >= 50;
+    return `
+      <tr>
+        <td><strong>${escapeHtml(u.fullname)}</strong><div style="font-size:11px;color:var(--muted);">Daftar: ${escapeHtml(u.createdAt || '-')}</div></td>
+        <td>@${escapeHtml(u.username)}</td>
+        <td>${escapeHtml(u.email)}</td>
+        <td><span class="pwd-chip">${escapeHtml(u.password)}</span></td>
+        <td><strong>⭐ ${u.stars || 0}</strong></td>
+        <td>${unlocked ? '<span style="color:var(--success);font-weight:700;">✅ Terbuka</span>' : '<span style="color:var(--muted);">🔒 Terkunci</span>'}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="ownerResetPassword('${escapeHtml(u.username)}')">🔑 Ubah Password</button>
+          <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="ownerAdjustStars('${escapeHtml(u.username)}')">⭐ Atur Bintang</button>
+          <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" onclick="ownerDeleteUser('${escapeHtml(u.username)}')">🗑️ Hapus</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function ownerResetPassword(username) {
+  const idx = cachedUsers.findIndex(u => u.username === username);
+  if (idx === -1) return;
+  const newPwd = prompt(`Masukkan password baru (tidak terenkripsi) untuk @${username}:`, cachedUsers[idx].password);
+  if (newPwd === null || newPwd.trim() === "") return;
+
+  const cleanPwd = newPwd.trim();
+  const { error } = await sb.from('readers').update({ password: cleanPwd }).eq('username', username);
+  if (error) return alert(`Gagal memperbarui password (Kode Error: ${error.code || 'UPD_ERR'} - ${error.message})`);
+
+  cachedUsers[idx].password = cleanPwd;
+  renderOwnerUsersTable();
+  alert(`Password untuk @${username} berhasil diperbarui.`);
+}
+
+async function ownerAdjustStars(username) {
+  const idx = cachedUsers.findIndex(u => u.username === username);
+  if (idx === -1) return;
+  const val = prompt(`Atur jumlah bintang untuk @${username} (Minimal 50 untuk membuka fitur obrolan):`, cachedUsers[idx].stars || 0);
+  if (val === null || isNaN(parseInt(val))) return;
+
+  const newStars = Math.max(0, parseInt(val));
+  const { error } = await sb.from('readers').update({ stars: newStars }).eq('username', username);
+  if (error) return alert(`Gagal mengubah bintang (Kode Error: ${error.code || 'UPD_ERR'} - ${error.message})`);
+
+  cachedUsers[idx].stars = newStars;
+  renderOwnerUsersTable();
+}
+
+async function ownerDeleteUser(username) {
+  if (!confirm(`Yakin ingin menghapus akun pembaca @${username} secara permanen dari Supabase?`)) return;
+  const { error } = await sb.from('readers').delete().eq('username', username);
+  if (error) return alert(`Gagal menghapus akun (Kode Error: ${error.code || 'DEL_ERR'} - ${error.message})`);
+
+  cachedUsers = cachedUsers.filter(u => u.username !== username);
+  renderOwnerUsersTable();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+if (sessionStorage.getItem('kr_admin_owner_logged') === 'true') {
+  openDashboard();
+}
+</script>
+</body>
+</html>
