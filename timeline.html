@@ -1923,12 +1923,39 @@ let guestState = {
   answeredQuizzes: []
 };
 
+
+function applySiteTheme(cfg = {}) {
+  const root = document.documentElement;
+  const primary = cfg.primaryColor || "#E67E22";
+  const secondary = cfg.secondaryColor || "#1E3A5F";
+  const bg = cfg.backgroundColor || "#FAF8F5";
+  const toRgb = h => {
+    const n=parseInt(String(h).replace('#',''),16);
+    return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};
+  };
+  const mix = (hex, target, amount) => {
+    const a=toRgb(hex), b=toRgb(target);
+    return '#'+[a.r,a.g,a.b].map((v,i)=>Math.round(v+( [b.r,b.g,b.b][i]-v)*amount).toString(16).padStart(2,'0')).join('');
+  };
+  root.style.setProperty('--primary', primary);
+  root.style.setProperty('--primary-dark', mix(primary,'#000000',0.22));
+  root.style.setProperty('--primary-light', mix(primary,'#FFFFFF',0.90));
+  root.style.setProperty('--secondary', secondary);
+  root.style.setProperty('--bg', bg);
+  root.style.setProperty('--card', '#FFFFFF');
+  root.style.setProperty('--text', '#2C3E50');
+  root.style.setProperty('--border', mix(secondary,'#FFFFFF',0.86));
+}
+
 /* ================= LOAD SITE SETTINGS ================= */
 async function loadSiteSettings() {
   const defaultCfg = {
     siteTitle: "Jejak Islam Pedia",
     siteSubtitle: "Ensiklopedia Sejarah Islam Interaktif • Semua Usia",
     logoDataUrl: "",
+    primaryColor: "#E67E22",
+    secondaryColor: "#1E3A5F",
+    backgroundColor: "#FAF8F5",
     groupName: "Kelompok Studi Sejarah Peradaban Islam",
     lecturerName: "Dr. H. Ahmad Syafii, M.Ag.",
     members: [
@@ -1940,12 +1967,15 @@ async function loadSiteSettings() {
   let cfg = JSON.parse(localStorage.getItem('kr_site_config') || 'null');
 
   try {
-    const { data, error } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    const { data, error } = sb ? await sb.from('site_settings').select('*').eq('id', 1).maybeSingle() : { data: null, error: new Error('Supabase belum tersedia') };
     if (!error && data) {
       cfg = {
         siteTitle: data.site_title || defaultCfg.siteTitle,
         siteSubtitle: data.site_subtitle || defaultCfg.siteSubtitle,
         logoDataUrl: data.logo_data_url || "",
+        primaryColor: data.primary_color || "#E67E22",
+        secondaryColor: data.secondary_color || "#1E3A5F",
+        backgroundColor: data.background_color || "#FAF8F5",
         groupName: data.group_name || defaultCfg.groupName,
         lecturerName: data.lecturer_name || defaultCfg.lecturerName,
         members: Array.isArray(data.members) ? data.members : defaultCfg.members
@@ -1955,17 +1985,16 @@ async function loadSiteSettings() {
   } catch (err) {}
 
   const finalCfg = cfg ? { ...defaultCfg, ...cfg } : defaultCfg;
-  finalCfg.siteTitle = "Jejak Islam Pedia";
-  document.getElementById('siteTitle').innerText = finalCfg.siteTitle;
+  document.getElementById('siteTitle').innerText = finalCfg.siteTitle || "Jejak Islam Pedia";
+  document.title = `${finalCfg.siteTitle || "Jejak Islam Pedia"} — ${document.title.split("—").pop().trim()}`;
+  applySiteTheme(finalCfg);
   document.getElementById('siteSubtitle').innerText = finalCfg.siteSubtitle;
   document.getElementById('groupNameDisplay').innerText = finalCfg.groupName;
   document.getElementById('lecturerDisplay').innerText = finalCfg.lecturerName || "Belum diatur";
   document.getElementById('footerCopyright').innerText = `© 2026 ${finalCfg.siteTitle} • ${finalCfg.groupName}`;
 
-  if (finalCfg.logoDataUrl) {
-    document.getElementById('siteLogo').innerHTML = `<img src="${finalCfg.logoDataUrl}" alt="Logo">`;
-    document.getElementById('footerLogo').innerHTML = `<img src="${finalCfg.logoDataUrl}" alt="Logo">`;
-  }
+  document.getElementById('siteLogo').innerHTML = finalCfg.logoDataUrl ? `<img src="${finalCfg.logoDataUrl}" alt="Logo">` : '☪';
+  document.getElementById('footerLogo').innerHTML = finalCfg.logoDataUrl ? `<img src="${finalCfg.logoDataUrl}" alt="Logo">` : '🌙';
 
   const membersContainer = document.getElementById('groupMembersDisplay');
   if (finalCfg.members && finalCfg.members.length > 0) {

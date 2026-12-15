@@ -131,7 +131,7 @@
 
   <div class="main-wrap">
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtnIdentitas" onclick="switchTab('identitas')">🏫 Identitas Kelompok, Logo & Dosen</button>
+      <button class="tab-btn active" id="tabBtnIdentitas" onclick="switchTab('identitas')">🎨 Logo & Tema + Identitas</button>
       <button class="tab-btn" id="tabBtnAkun" onclick="switchTab('akun')">👥 Manajemen Akun Pembaca (Plaintext)</button>
       <button class="tab-btn" id="tabBtnSql" onclick="switchTab('sql')">🗄️ Setup Tabel Supabase (Chat & Realtime)</button>
     </div>
@@ -139,15 +139,15 @@
     <!-- TAB 1: PENGATURAN LOGO, NAMA KELOMPOK, ANGGOTA (NAMA, NIM), DOSEN PENGAMPU -->
     <div id="panelIdentitas">
       <div class="panel-card">
-        <h2>Identitas Website & Akademik Kelompok</h2>
-        <p class="desc">Seluruh perubahan yang Anda simpan akan tersinkronisasi ke database Supabase dan langsung tampil di <strong>index.html</strong>.</p>
+        <h2>Logo, Tema & Identitas Website</h2>
+        <p class="desc">Seluruh perubahan yang Anda simpan akan tersinkronisasi ke database Supabase dan langsung tampil di seluruh halaman website.</p>
 
         <form onsubmit="saveSiteConfig(event)">
           <div class="grid-2">
             <div>
               <div class="form-group">
                 <label>Judul Website</label>
-                <input type="text" id="cfgSiteTitle" required placeholder="Contoh: Jejak Khulafaur Rasyidin">
+                <input type="text" id="cfgSiteTitle" required placeholder="Jejak Islam Pedia">
               </div>
               <div class="form-group">
                 <label>Subjudul Website</label>
@@ -174,6 +174,44 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="panel-card" style="background:#F8FAFC;margin-top:18px;">
+            <h2>🎨 Pengaturan Warna Website</h2>
+            <p class="desc">Pilih preset warna solid atau sesuaikan sendiri. Saat logo diunggah, sistem akan membaca warna dominannya dan mengisi rekomendasi warna secara otomatis.</p>
+            <div class="form-group">
+              <label>Preset Tema</label>
+              <div id="themePresetGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;">
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('pink')">🩷 Pink – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('purple')">💜 Ungu – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('black')">⚫ Hitam – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('blue')">🔵 Biru – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('green')">🟢 Hijau – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('red')">🔴 Merah – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('orange')">🟠 Oranye – Putih</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('brown')">🟤 Cokelat – Krem</button>
+                <button type="button" class="btn btn-outline" onclick="applyThemePreset('navy')">🌌 Navy – Putih</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Warna Utama</label><input type="color" id="cfgPrimaryColor" value="#E67E22" style="height:46px;padding:4px;"></div>
+              <div class="form-group"><label>Warna Sekunder</label><input type="color" id="cfgSecondaryColor" value="#1E3A5F" style="height:46px;padding:4px;"></div>
+              <div class="form-group"><label>Warna Latar Website</label><input type="color" id="cfgBgColor" value="#FAF8F5" style="height:46px;padding:4px;"></div>
+            </div>
+            <div id="themePreview" style="border:1px solid var(--border);border-radius:12px;padding:14px;background:#FAF8F5;margin:8px 0 14px;">
+              <strong style="display:block;color:#1E3A5F;">Pratinjau Tema</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <span style="background:#E67E22;color:white;padding:7px 12px;border-radius:8px;">Warna utama</span>
+                <span style="background:#1E3A5F;color:white;padding:7px 12px;border-radius:8px;">Warna sekunder</span>
+                <span style="background:white;color:#334155;border:1px solid #ddd;padding:7px 12px;border-radius:8px;">Kartu putih</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="resetTheme()">↩ Reset Tema</button>
+              <button type="button" class="btn btn-outline" onclick="resetLogo()">🗑 Reset Logo</button>
+              <button type="button" class="btn btn-danger" onclick="resetAppearance()">⚠ Reset Seluruh Tampilan</button>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;">Reset seluruh tampilan mengembalikan nama website, logo, dan warna ke pengaturan awal. Data kelompok, dosen, serta anggota tidak dihapus.</p>
           </div>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
@@ -256,11 +294,18 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   site_title TEXT,
   site_subtitle TEXT,
   logo_data_url TEXT,
+  primary_color TEXT DEFAULT '#E67E22',
+  secondary_color TEXT DEFAULT '#1E3A5F',
+  background_color TEXT DEFAULT '#FAF8F5',
   group_name TEXT,
   lecturer_name TEXT,
   members JSONB DEFAULT '[]'::jsonb,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS primary_color TEXT DEFAULT '#E67E22';
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS secondary_color TEXT DEFAULT '#1E3A5F';
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS background_color TEXT DEFAULT '#FAF8F5';
 
 -- 2. Tabel Akun Pembaca (Dilengkapi last_seen untuk status online/offline)
 CREATE TABLE IF NOT EXISTS public.readers (
@@ -415,9 +460,12 @@ function switchTab(tab) {
 /* ================= IDENTITAS, LOGO, ANGGOTA & DOSEN ================= */
 async function loadAdminData() {
   const defaultCfg = {
-    siteTitle: "Jejak Khulafaur Rasyidin",
+    siteTitle: "Jejak Islam Pedia",
     siteSubtitle: "Ensiklopedia Sejarah Islam Interaktif • Semua Usia",
     logoDataUrl: "",
+    primaryColor: "#E67E22",
+    secondaryColor: "#1E3A5F",
+    backgroundColor: "#FAF8F5",
     groupName: "Kelompok Studi Sejarah Peradaban Islam",
     lecturerName: "Dr. H. Ahmad Syafii, M.Ag.",
     members: [
@@ -435,6 +483,9 @@ async function loadAdminData() {
         siteTitle: data.site_title || defaultCfg.siteTitle,
         siteSubtitle: data.site_subtitle || defaultCfg.siteSubtitle,
         logoDataUrl: data.logo_data_url || "",
+        primaryColor: data.primary_color || "#E67E22",
+        secondaryColor: data.secondary_color || "#1E3A5F",
+        backgroundColor: data.background_color || "#FAF8F5",
         groupName: data.group_name || defaultCfg.groupName,
         lecturerName: data.lecturer_name || defaultCfg.lecturerName,
         members: Array.isArray(data.members) ? data.members : defaultCfg.members
@@ -452,6 +503,10 @@ async function loadAdminData() {
 
   tempLogoDataUrl = finalCfg.logoDataUrl || "";
   updateLogoPreview();
+  document.getElementById('cfgPrimaryColor').value = finalCfg.primaryColor || "#E67E22";
+  document.getElementById('cfgSecondaryColor').value = finalCfg.secondaryColor || "#1E3A5F";
+  document.getElementById('cfgBgColor').value = finalCfg.backgroundColor || "#FAF8F5";
+  updateThemePreview();
 
   tempMembers = Array.isArray(finalCfg.members) ? JSON.parse(JSON.stringify(finalCfg.members)) : [];
   renderMemberRows();
@@ -474,14 +529,125 @@ function handleLogoUpload(e) {
   reader.onload = function(evt) {
     tempLogoDataUrl = evt.target.result;
     updateLogoPreview();
+    suggestThemeFromLogo(tempLogoDataUrl);
   };
   reader.readAsDataURL(file);
 }
 
-function resetLogo() {
+async function resetLogo() {
+  if (!confirm('Hapus logo website dan gunakan ikon bawaan?')) return;
   tempLogoDataUrl = "";
   document.getElementById('logoFileInput').value = "";
   updateLogoPreview();
+  await saveAppearanceNow();
+}
+
+
+const THEME_PRESETS = {
+  pink:   { primary:"#E91E63", secondary:"#7A1745", background:"#FFF7FA" },
+  purple: { primary:"#7C3AED", secondary:"#3B1D6B", background:"#FAF7FF" },
+  black:  { primary:"#222222", secondary:"#555555", background:"#FFFFFF" },
+  blue:   { primary:"#2563EB", secondary:"#173B70", background:"#F5F9FF" },
+  green:  { primary:"#16A34A", secondary:"#14532D", background:"#F5FFF7" },
+  red:    { primary:"#DC2626", secondary:"#7F1D1D", background:"#FFF7F7" },
+  orange: { primary:"#E67E22", secondary:"#7C3E12", background:"#FFFAF3" },
+  brown:  { primary:"#8B5E3C", secondary:"#49301F", background:"#FBF7F1" },
+  navy:   { primary:"#1E3A8A", secondary:"#172554", background:"#F5F7FF" }
+};
+const DEFAULT_THEME = { primary:"#E67E22", secondary:"#1E3A5F", background:"#FAF8F5" };
+
+function applyThemePreset(key) {
+  const p = THEME_PRESETS[key];
+  if (!p) return;
+  document.getElementById('cfgPrimaryColor').value = p.primary;
+  document.getElementById('cfgSecondaryColor').value = p.secondary;
+  document.getElementById('cfgBgColor').value = p.background;
+  updateThemePreview();
+}
+function updateThemePreview() {
+  const primary = document.getElementById('cfgPrimaryColor').value;
+  const secondary = document.getElementById('cfgSecondaryColor').value;
+  const bg = document.getElementById('cfgBgColor').value;
+  const box = document.getElementById('themePreview');
+  box.style.background = bg;
+  box.innerHTML = `<strong style="display:block;color:${secondary};">Pratinjau Tema</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <span style="background:${primary};color:white;padding:7px 12px;border-radius:8px;">Warna utama</span>
+      <span style="background:${secondary};color:white;padding:7px 12px;border-radius:8px;">Warna sekunder</span>
+      <span style="background:white;color:#334155;border:1px solid #ddd;padding:7px 12px;border-radius:8px;">Kartu putih</span>
+    </div>`;
+}
+['cfgPrimaryColor','cfgSecondaryColor','cfgBgColor'].forEach(id => {
+  document.addEventListener('input', e => { if (e.target && e.target.id === id) updateThemePreview(); });
+});
+function hexToRgb(hex) {
+  const n = parseInt(String(hex).replace('#',''),16);
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+function rgbToHex(r,g,b) {
+  return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function suggestThemeFromLogo(dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently:true });
+      canvas.width = 48; canvas.height = 48;
+      ctx.drawImage(img,0,0,48,48);
+      const pixels = ctx.getImageData(0,0,48,48).data;
+      const bins = new Map();
+      let darkest = {r:40,g:40,b:40}, darkestL = 999;
+      for (let i=0;i<pixels.length;i+=16) {
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2],alpha=pixels[i+3];
+        if (alpha<180) continue;
+        const max=Math.max(r,g,b), min=Math.min(r,g,b), sat=max ? (max-min)/max : 0;
+        const lum=0.2126*r+0.7152*g+0.0722*b;
+        if (lum<darkestL && lum>12) { darkest={r,g,b}; darkestL=lum; }
+        if (lum>242 || sat<0.16 || lum<28) continue;
+        const key=[Math.round(r/32),Math.round(g/32),Math.round(b/32)].join(',');
+        bins.set(key,(bins.get(key)||0)+1);
+      }
+      let best=[0,0,0], count=0;
+      for (const [key,n] of bins) if(n>count) { best=key.split(',').map(v=>Number(v)*32+16); count=n; }
+      if (!count) best=[230,126,34];
+      const primary=rgbToHex(...best);
+      const secLum=0.2126*darkest.r+0.7152*darkest.g+0.0722*darkest.b;
+      const secondary=secLum<155 ? rgbToHex(darkest.r,darkest.g,darkest.b) : rgbToHex(best[0]*0.28,best[1]*0.28,best[2]*0.28);
+      const background=rgbToHex(255-(255-best[0])*0.045,255-(255-best[1])*0.045,255-(255-best[2])*0.045);
+      document.getElementById('cfgPrimaryColor').value=primary;
+      document.getElementById('cfgSecondaryColor').value=secondary;
+      document.getElementById('cfgBgColor').value=background;
+      updateThemePreview();
+      alert('Warna logo berhasil dibaca. Rekomendasi warna utama, sekunder, dan latar sudah diisi. Periksa lalu klik Simpan Semua Perubahan.');
+    } catch(err) { console.warn('Tidak dapat membaca warna logo:',err); }
+  };
+  img.onerror=()=>alert('Logo berhasil dimuat, tetapi warna otomatis tidak dapat dibaca. Silakan pilih preset atau warna manual.');
+  img.src=dataUrl;
+}
+async function saveAppearanceNow() {
+  await saveSiteConfig({ preventDefault(){} });
+}
+async function resetTheme() {
+  if (!confirm('Kembalikan warna website ke tema awal?')) return;
+  document.getElementById('cfgPrimaryColor').value=DEFAULT_THEME.primary;
+  document.getElementById('cfgSecondaryColor').value=DEFAULT_THEME.secondary;
+  document.getElementById('cfgBgColor').value=DEFAULT_THEME.background;
+  updateThemePreview();
+  await saveAppearanceNow();
+}
+async function resetAppearance() {
+  if (!confirm('Reset seluruh tampilan website? Nama website, logo, dan warna akan kembali ke pengaturan awal. Data kelompok dan anggota tetap aman.')) return;
+  document.getElementById('cfgSiteTitle').value='Jejak Islam Pedia';
+  document.getElementById('cfgSiteSubtitle').value='Ensiklopedia Sejarah Islam Interaktif • Semua Usia';
+  tempLogoDataUrl = "";
+  document.getElementById('logoFileInput').value = "";
+  updateLogoPreview();
+  document.getElementById('cfgPrimaryColor').value=DEFAULT_THEME.primary;
+  document.getElementById('cfgSecondaryColor').value=DEFAULT_THEME.secondary;
+  document.getElementById('cfgBgColor').value=DEFAULT_THEME.background;
+  updateThemePreview();
+  await saveAppearanceNow();
 }
 
 function renderMemberRows() {
@@ -528,6 +694,9 @@ async function saveSiteConfig(e) {
     groupName: document.getElementById('cfgGroupName').value.trim(),
     lecturerName: document.getElementById('cfgLecturerName').value.trim(),
     logoDataUrl: tempLogoDataUrl,
+    primaryColor: document.getElementById('cfgPrimaryColor').value,
+    secondaryColor: document.getElementById('cfgSecondaryColor').value,
+    backgroundColor: document.getElementById('cfgBgColor').value,
     members: cleanMembers
   };
 
@@ -538,6 +707,9 @@ async function saveSiteConfig(e) {
     site_title: newCfg.siteTitle,
     site_subtitle: newCfg.siteSubtitle,
     logo_data_url: newCfg.logoDataUrl,
+    primary_color: newCfg.primaryColor,
+    secondary_color: newCfg.secondaryColor,
+    background_color: newCfg.backgroundColor,
     group_name: newCfg.groupName,
     lecturer_name: newCfg.lecturerName,
     members: newCfg.members,
@@ -550,7 +722,7 @@ async function saveSiteConfig(e) {
   if (error) {
     alert(`⚠️ Gagal sinkron ke Supabase (Kode Error: ${error.code || 'UPSERT_ERR'} - ${error.message})`);
   } else {
-    alert("✅ Pengaturan identitas website, logo, kelompok, anggota (Nama & NIM), serta dosen pengampu berhasil disimpan ke Supabase!");
+    alert("✅ Nama website, logo, tema, dan identitas berhasil disimpan ke Supabase. Perubahan tema berlaku di seluruh halaman.");
   }
 }
 
