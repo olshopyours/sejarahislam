@@ -642,6 +642,19 @@
     .ppt-wrapper { padding: 12px; }
     .ppt-slide-body { padding: 16px; }
   }
+
+  /* DAFTAR PUSTAKA */
+  .bibliography-card { background: var(--card); border: 2px solid var(--border); border-radius: 22px; padding: 24px; margin-top: 32px; }
+  .bibliography-intro { color: var(--muted); font-size: 13.5px; margin: 6px 0 18px; }
+  .bibliography-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .bibliography-item { background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; }
+  .bibliography-item strong { display: block; color: var(--secondary); font-size: 13.5px; margin-bottom: 5px; }
+  .bibliography-item p { color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .bibliography-item a { display: inline-block; margin-top: 8px; color: var(--primary-dark); font-size: 12px; font-weight: 800; text-decoration: none; }
+  .bibliography-item a:hover { text-decoration: underline; }
+  .bibliography-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-light); color: #78350F; font-size: 12px; line-height: 1.6; }
+  @media (max-width: 680px) { .bibliography-list { grid-template-columns: 1fr; } .bibliography-card { padding: 18px; } }
+
 </style>
 </head>
 <body>
@@ -670,6 +683,7 @@
       <button class="nav-btn" onclick="scrollToEl('khalifahSection')">📖 Slide Materi</button>
       <button class="nav-btn" onclick="scrollToEl('timelineSection')">⏳ Garis Waktu</button>
       <button class="nav-btn" onclick="scrollToEl('quizSection')">🎯 Kuis Sejarah</button>
+      <button class="nav-btn" onclick="scrollToEl('bibliographySection')">📚 Daftar Pustaka</button>
       <button id="chatNavBtn" class="nav-btn chat-locked" onclick="handleChatClick()">🔒 Obrolan (<span id="navStarCount">0</span>/50 ⭐)</button>
     </div>
   </div>
@@ -823,6 +837,67 @@
       <div style="margin-top:14px;display:flex;justify-content:flex-end;">
         <button class="nav-btn primary" onclick="nextQuiz()">Pertanyaan Berikutnya ➜</button>
       </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="container" id="bibliographySection">
+  <div class="bibliography-card">
+    <div class="credits-header">
+      <div class="brand-logo" style="width:52px;height:52px;">📚</div>
+      <div>
+        <h3 style="font-size:20px;color:var(--secondary);">Daftar Pustaka & Referensi</h3>
+        <p style="font-size:13px;color:var(--muted);">Sumber bacaan untuk mempelajari sejarah Khulafaur Rasyidin lebih lanjut.</p>
+      </div>
+    </div>
+    <p class="bibliography-intro">
+      Referensi berikut digunakan sebagai landasan bacaan untuk topik sejarah Islam awal, perkembangan kekhalifahan,
+      ekspansi wilayah, dinamika politik, serta penghimpunan Al-Qur'an. Tautan disediakan agar pembaca dapat memeriksa
+      informasi dan menelusuri sumber aslinya.
+    </p>
+    <div class="bibliography-list">
+      <article class="bibliography-item">
+        <strong>1. Kennedy, Hugh. (2015).</strong>
+        <p><em>The Prophet and the Age of the Caliphates: The Islamic Near East from the Sixth to the Eleventh Century</em> (edisi revisi ke-3). Routledge.</p>
+        <a href="https://books.google.com/books?id=Uao0CwAAQBAJ" target="_blank" rel="noopener noreferrer">Lihat informasi buku ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>2. Donner, Fred M. (1981).</strong>
+        <p><em>The Early Islamic Conquests.</em> Princeton University Press. Kajian akademis mengenai ekspansi dan pembentukan kekuasaan Islam awal.</p>
+        <a href="https://nes.princeton.edu/publications/early-islamic-conquests" target="_blank" rel="noopener noreferrer">Lihat informasi buku ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>3. Donner, Fred M. (2010).</strong>
+        <p><em> Muhammad and the Believers: At the Origins of Islam.</em> Harvard University Press. Membahas komunitas Muslim awal dan konteks kemunculan Islam.</p>
+        <a href="https://www.degruyterbrill.com/document/doi/10.4159/9780674056268/html" target="_blank" rel="noopener noreferrer">Lihat informasi buku ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>4. Hoyland, Robert G. (2015).</strong>
+        <p><em>In God's Path: The Arab Conquests and the Creation of an Islamic Empire.</em> Oxford University Press. Referensi tentang penaklukan Arab dan terbentuknya kekaisaran Islam.</p>
+        <a href="https://www.cambridge.org/core/books/new-cambridge-history-of-islam/E32DFCAE452A7FB7247318D16723F1E6" target="_blank" rel="noopener noreferrer">Lihat informasi buku ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>5. Robinson, Chase F. (Ed.). (2010).</strong>
+        <p><em>The New Cambridge History of Islam, Volume 1: The Formation of the Islamic World, Sixth to Eleventh Centuries.</em> Cambridge University Press.</p>
+        <a href="https://www.cambridge.org/core/books/new-cambridge-history-of-islam/E32DFCAE452A7FB7247318D16723F1E6" target="_blank" rel="noopener noreferrer">Lihat buku di Cambridge University Press ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>6. Al-Bukhari, Muhammad ibn Isma'il.</strong>
+        <p><em>Sahih al-Bukhari</em>, Kitab Fada'il al-Qur'an, hadis 4986. Riwayat Zaid bin Tsabit mengenai penghimpunan Al-Qur'an pada masa Abu Bakar atas usulan Umar.</p>
+        <a href="https://sunnah.com/bukhari:4986" target="_blank" rel="noopener noreferrer">Baca hadis 4986 ↗</a>
+      </article>
+      <article class="bibliography-item">
+        <strong>7. University of Cambridge, Faculty of History.</strong>
+        <p><em>Paper 13 Reading List.</em> Daftar bacaan akademik yang mencantumkan karya Fred Donner, Hugh Kennedy, Robert Hoyland, dan kajian sejarah Islam awal lainnya.</p>
+        <a href="https://www.hist.cam.ac.uk/sites/default/files/2021-10/Paper%2013%20Reading%20List%202021-8-9.pdf" target="_blank" rel="noopener noreferrer">Buka daftar bacaan ↗</a>
+      </article>
+    </div>
+    <div class="bibliography-note">
+      <strong>Catatan akademis:</strong> Sejumlah peristiwa pada masa Khulafaur Rasyidin—terutama proses suksesi,
+      konflik politik, dan kronologi beberapa kejadian—memiliki versi riwayat yang berbeda. Karena itu, uraian sejarah
+      sebaiknya dibaca dengan membandingkan sumber primer dan kajian sejarawan, bukan menganggap semua detail sebagai
+      fakta yang disepakati secara mutlak.
     </div>
   </div>
 </section>
