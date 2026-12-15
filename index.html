@@ -112,7 +112,7 @@
   .ppt-slide-counter { background: var(--secondary); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 99px; }
 
   .ppt-slide-body { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 24px; padding: 26px; align-items: stretch; }
-  
+
   /* Left Visual / Illustration Column */
   .ppt-visual-pane { background: #FFFBF5; border: 2px solid #FDE68A; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
   .ppt-svg-frame { width: 100%; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid #F1E6D0; }
@@ -655,6 +655,69 @@
   .bibliography-note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-light); color: #78350F; font-size: 12px; line-height: 1.6; }
   @media (max-width: 680px) { .bibliography-list { grid-template-columns: 1fr; } .bibliography-card { padding: 18px; } }
 
+
+  /* ================= POLISH & ACCESSIBILITY ================= */
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  button, input { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: 3px solid rgba(230, 126, 34, 0.38);
+    outline-offset: 3px;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+    transform: none;
+  }
+  .nav-btn, .ppt-ctrl-btn, .age-btn, .opt-btn, .k-card, .t-item,
+  .member-pill, .bibliography-item {
+    transition: border-color 0.2s ease, background-color 0.2s ease,
+                box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .ppt-slide-body, .ppt-visual-pane, .ppt-text-pane,
+  .story-content, .bibliography-item, .member-pill {
+    min-width: 0;
+  }
+  .ppt-svg-frame img, .ppt-svg-frame svg,
+  .story-content img {
+    max-width: 100%;
+  }
+  .bibliography-item a { overflow-wrap: anywhere; }
+  .form-group input { min-width: 0; }
+  ::selection { background: rgba(230, 126, 34, 0.2); color: var(--secondary); }
+
+  @media (max-width: 680px) {
+    html { scroll-padding-top: 110px; }
+    .nav { align-items: flex-start; }
+    .brand { min-width: 0; }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { font-size: 18px; }
+    .nav-links { width: 100%; }
+    .nav-btn { justify-content: center; }
+    .hero-card { padding: 28px 18px; border-radius: 20px; }
+    .hero p { font-size: 14px; }
+    .star-panel { padding: 16px; }
+    .progress-track { min-width: 100%; }
+    .ppt-topbar { align-items: flex-start; }
+    .ppt-deck-title { flex-wrap: wrap; }
+    .ppt-slide-header, .ppt-slide-footer { padding: 14px 16px; }
+    .ppt-slide-header h3 { font-size: 19px; }
+    .ppt-nav-group { width: 100%; }
+    .ppt-nav-group .nav-btn { flex: 1 1 auto; }
+    .quiz-card { padding: 20px 16px; }
+    .quiz-inner { padding: 18px 14px; }
+    .credits-card, .bibliography-card { border-radius: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -694,7 +757,7 @@
     <div class="hero-pill">✨ SEJARAH PERADABAN ISLAM • KHULAFAUR RASYIDIN (11–40 H / 632–661 M) ✨</div>
     <h2>Menelusuri Kepemimpinan <span>4 Khalifah Teladan</span></h2>
     <p>Klik salah satu tokoh Khalifah di bawah untuk membuka <strong>Slide Presentasi Sejarah Interaktif</strong> lengkap dengan ilustrasi visual, poin penting, narasi audio, dan penjelasan mendalam sesuai pilihan gaya bahasa!</p>
-    
+
     <div class="age-switcher" role="group" aria-label="Pilih Tingkat Bahasa">
       <button class="age-btn active" id="btnModeAnak" onclick="setLanguageMode('anak')">🧒 Gaya Bahasa Ringan (Anak & Pemula)</button>
       <button class="age-btn" id="btnModeLengkap" onclick="setLanguageMode('lengkap')">🎓 Gaya Bahasa Mendalam (Remaja, Mahasiswa & Umum)</button>
@@ -926,7 +989,7 @@
     <button class="close-modal" onclick="closeAuthModal()">✕</button>
     <h2 style="font-size:24px;color:var(--secondary);margin-bottom:6px;">Akses Akun Pembaca</h2>
     <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Masuk atau daftar agar riwayat bacaan, koleksi bintang, dan akses fitur obrolan tersimpan permanen di database.</p>
-    
+
     <div style="display:flex;gap:8px;margin-bottom:18px;">
       <button class="nav-btn primary" id="tabLoginBtn" style="flex:1;justify-content:center;" onclick="switchAuthTab('login')">Masuk Akun</button>
       <button class="nav-btn" id="tabRegBtn" style="flex:1;justify-content:center;" onclick="switchAuthTab('register')">Daftar Baru</button>
