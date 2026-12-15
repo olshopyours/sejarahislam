@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Slide Materi — Jejak Khulafaur Rasyidin</title>
+<title>Jejak Islam Pedia — Materi</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -759,61 +759,118 @@
   body[data-page="pustaka"] #bibliographySection,
   body[data-page="materi"] #khalifahSection { display:block; }
   @media (max-width:680px) {
-    .nav { align-items:stretch; gap:10px; }
+    .nav { align-items:center; }
     .brand { flex: 1 1 100%; width:100%; }
-    /* Status panel occupies the full row beneath the site identity. */
-    .user-bar { order:2; flex:0 0 100%; width:100%; box-sizing:border-box; padding:11px 13px; align-self:auto; }
-    .user-bar-inner { flex-direction:row; align-items:center; justify-content:space-between; gap:10px; }
-    .user-bar-inner #userGreeting { flex:1 1 auto; min-width:0; line-height:1.45; }
-    .user-actions { flex:0 0 auto; gap:6px !important; }
-    .user-actions .nav-btn { min-height:36px; white-space:nowrap; }
-    /* Keep the menu on its own neat row, aligned to the right. */
-    .menu-toggle { order:3; display:inline-flex; align-items:center; gap:7px; margin-left:auto; align-self:flex-end; }
+    .user-bar { order:2; flex:1 1 0; width:auto; padding:9px 11px; align-self:stretch; }
+    .user-bar-inner { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:7px; }
+    .user-bar-inner #userGreeting { line-height:1.5; }
+    .user-actions { gap:6px !important; }
+    .user-actions .nav-btn { min-height:34px; }
+    .menu-toggle { order:3; display:inline-flex; align-items:center; gap:7px; margin-left:0; align-self:flex-end; }
     .nav-links { order:4; }
-    .nav-links { display:none; width:100%; padding-top:2px; flex-direction:column; align-items:stretch; }
+    .nav-links { display:none; width:100%; padding-top:8px; flex-direction:column; align-items:stretch; }
     .nav-links.menu-open { display:flex; }
     .nav-links .nav-btn { width:100%; justify-content:flex-start; min-height:42px; }
     .home-hub-grid { grid-template-columns:1fr 1fr; }
   }
-  @media (max-width:420px) {
-    .user-bar-inner { flex-direction:column; align-items:flex-start; }
-    .user-actions { width:100%; flex-wrap:wrap; }
-    .home-hub-grid { grid-template-columns:1fr; }
-  }
   @media (max-width:420px) { .home-hub-grid { grid-template-columns:1fr; } }
+
+
+  /* Facebook-inspired compact header and icon navigation */
+  .site-header { position:sticky; top:0; z-index:100; background:#fff; border-bottom:1px solid var(--border); box-shadow:0 2px 12px rgba(15,23,42,.06); }
+  .topbar { max-width:1200px; min-height:76px; margin:auto; padding:10px 24px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+  .brand { display:flex; align-items:center; gap:11px; min-width:0; text-decoration:none; color:var(--secondary); }
+  .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:var(--primary-light); color:var(--primary-dark); font-size:25px; flex-shrink:0; }
+  .brand-name { font-family:'Fredoka',sans-serif; font-size:clamp(20px,3vw,29px); font-weight:700; letter-spacing:-.6px; white-space:nowrap; }
+  .top-actions { display:flex; align-items:center; gap:12px; }
+  .guest-mode { display:inline-flex; align-items:center; gap:8px; padding:10px 15px; border-radius:14px; background:#F1F5F9; color:#334155; font-size:13px; font-weight:800; white-space:nowrap; }
+  .guest-dot { width:8px; height:8px; border-radius:50%; background:#F59E0B; }
+  .top-icon-btn { width:48px; height:48px; border:0; border-radius:50%; background:#F1F2F4; color:#111827; display:grid; place-items:center; cursor:pointer; transition:.18s; flex-shrink:0; }
+  .top-icon-btn:hover { background:#E2E8F0; }
+  .top-icon-btn svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .menu-toggle { display:grid; }
+  .bottom-nav { max-width:1200px; margin:auto; min-height:66px; padding:0 14px; display:flex; align-items:stretch; justify-content:space-around; gap:4px; border-top:1px solid #F1F5F9; }
+  .bottom-nav-item { position:relative; min-width:0; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; padding:8px 4px 9px; color:#64748B; text-decoration:none; font-size:11px; font-weight:700; text-align:center; white-space:nowrap; transition:.18s; }
+  .bottom-nav-item .nav-icon { font-size:23px; line-height:1.1; font-weight:500; }
+  .bottom-nav-item:hover,.bottom-nav-item.active { color:var(--primary-dark); }
+  .bottom-nav-item.active:after { content:""; position:absolute; bottom:0; left:22%; right:22%; height:3px; border-radius:3px 3px 0 0; background:var(--primary); }
+  .search-panel { display:none; max-width:1200px; margin:0 auto; padding:0 24px 12px; }
+  .search-panel.open { display:block; }
+  .search-panel form { display:flex; gap:8px; }
+  .search-panel input { flex:1; min-width:0; padding:11px 14px; border:1px solid var(--border); border-radius:12px; font:inherit; }
+  .search-panel button,.profile-menu button { border:0; border-radius:10px; padding:10px 16px; background:var(--primary); color:#fff; font:700 13px inherit; cursor:pointer; }
+  .profile-menu { display:none; position:absolute; right:max(20px,calc((100vw - 1150px)/2)); top:66px; min-width:190px; padding:14px; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 30px rgba(15,23,42,.15); gap:9px; }
+  .profile-menu.open { display:flex; flex-direction:column; }
+  .profile-menu span { font-size:13px; font-weight:800; color:var(--secondary); padding:3px 4px; }
+  .profile-menu button { width:100%; }
+  .profile-menu #logoutBtn { background:#F1F5F9; color:var(--text); }
+  @media(max-width:760px) {
+    .topbar { min-height:66px; padding:8px 12px; gap:8px; }
+    .brand { flex:1; }
+    .brand-mark { width:37px; height:37px; font-size:22px; }
+    .brand-name { font-size:20px; }
+    .top-actions { gap:7px; }
+    .top-icon-btn { width:40px; height:40px; }
+    .top-icon-btn svg { width:22px; height:22px; }
+    .guest-mode { padding:8px 10px; font-size:11px; gap:6px; }
+    .bottom-nav { justify-content:flex-start; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding:0 6px; }
+    .bottom-nav::-webkit-scrollbar { display:none; }
+    .bottom-nav-item { flex:0 0 76px; font-size:10px; }
+    .bottom-nav-item:last-child { flex-basis:100px; }
+    .search-panel { padding:0 12px 10px; }
+    .profile-menu { right:10px; top:58px; }
+  }
+  @media(max-width:390px) {
+    .brand-name { font-size:17px; }
+    .guest-mode { font-size:10px; padding:7px 8px; }
+    .top-actions { gap:5px; }
+    .top-icon-btn { width:36px; height:36px; }
+  }
 
 </style>
 </head>
 <body data-page="materi">
 
-<header>
-  <div class="nav">
-    <a class="brand" href="index.html" style="text-decoration:none;color:inherit;">
-      <div class="brand-logo" id="siteLogo">🌙</div>
-      <div class="brand-text">
-        <h1 id="siteTitle">Jejak Khulafaur Rasyidin</h1>
-        <span id="siteSubtitle">Ensiklopedia Sejarah Islam Interaktif • Semua Usia</span>
-      </div>
+<header class="site-header">
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Jejak Islam Pedia - Beranda">
+      <span class="brand-mark" id="siteLogo" aria-hidden="true">☪</span>
+      <span class="brand-name" id="siteTitle">Jejak Islam Pedia</span>
     </a>
-    <div class="user-bar">
-      <div class="user-bar-inner">
-        <div id="userGreeting">👋 Selamat datang! Anda sedang membaca dalam <strong>Mode Tamu</strong> (Progres sementara).</div>
-        <div class="user-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span id="modeBadge" class="badge-mode badge-guest">MODE TAMU</span>
-          <button id="authTriggerBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;" onclick="openAuthModal()">Masuk / Daftar</button>
-          <button id="logoutBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;display:none;" onclick="logoutUser()">Keluar</button>
-        </div>
-      </div>
+    <div class="top-actions">
+      <div class="guest-mode" id="guestMode"><span class="guest-dot"></span> Mode Tamu</div>
+      <button class="top-icon-btn" id="accountBtn" type="button" aria-label="Akun" title="Akun" onclick="handleProfileClick()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>
+      </button>
+      <button class="top-icon-btn" id="searchToggle" type="button" aria-label="Cari" title="Cari" onclick="toggleSearch()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      </button>
+      <button class="top-icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false" onclick="toggleSiteMenu()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+      </button>
     </div>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleSiteMenu()">☰ <span>Menu</span></button>
-    <nav class="nav-links" id="siteNav" aria-label="Navigasi utama">
-      <a class="nav-btn" href="index.html">⌂ Beranda</a>
-      <a class="nav-btn" href="materi.html">📖 Slide Materi</a>
-      <a class="nav-btn" href="timeline.html">⏳ Garis Waktu</a>
-      <a class="nav-btn" href="kuis.html">🎯 Kuis Sejarah</a>
-      <a class="nav-btn" href="pustaka.html">📚 Daftar Pustaka</a>
-      <button id="chatNavBtn" class="nav-btn chat-locked" onclick="handleChatClick()">🔒 Obrolan (<span id="navStarCount">0</span>/50 ⭐)</button>
-    </nav>
+  </div>
+  <div hidden id="siteSubtitle"></div>
+  <div hidden id="userGreeting"></div>
+  <span hidden id="modeBadge"></span>
+  <div class="search-panel" id="searchPanel">
+    <form onsubmit="runSiteSearch(event)">
+      <input id="siteSearchInput" type="search" placeholder="Cari di halaman ini..." aria-label="Cari di halaman ini">
+      <button type="submit">Cari</button>
+    </form>
+  </div>
+  <nav class="bottom-nav" id="siteNav" aria-label="Navigasi utama">
+    <a class="bottom-nav-item" data-nav="home" href="index.html"><span class="nav-icon">⌂</span><span>Beranda</span></a>
+    <a class="bottom-nav-item" data-nav="materi" href="materi.html"><span class="nav-icon">▤</span><span>Materi</span></a>
+    <a class="bottom-nav-item" data-nav="timeline" href="timeline.html"><span class="nav-icon">◷</span><span>Garis Waktu</span></a>
+    <a class="bottom-nav-item" data-nav="quiz" href="kuis.html"><span class="nav-icon">☷</span><span>Kuis Sejarah</span></a>
+    <a class="bottom-nav-item" data-nav="pustaka" href="pustaka.html"><span class="nav-icon">▣</span><span>Daftar Pustaka</span></a>
+    <a class="bottom-nav-item" href="index.html#creditsSection"><span class="nav-icon">♙</span><span>Kelompok &amp; Dosen</span></a>
+  </nav>
+  <div class="profile-menu" id="profileMenu">
+    <span id="profileGreeting">Akun Pembaca</span>
+    <button id="authTriggerBtn" type="button" onclick="openAuthModal()">Masuk / Daftar</button>
+    <button id="logoutBtn" type="button" onclick="logoutUser()" style="display:none;">Keluar</button>
   </div>
 </header>
 
@@ -1044,7 +1101,7 @@
 </section>
 
 <section class="container">
-  <div class="credits-card">
+  <div class="credits-card" id="creditsSection">
     <div class="credits-header">
       <div class="brand-logo" id="footerLogo" style="width:52px;height:52px;">🌙</div>
       <div>
@@ -1866,7 +1923,7 @@ let guestState = {
 /* ================= LOAD SITE SETTINGS ================= */
 async function loadSiteSettings() {
   const defaultCfg = {
-    siteTitle: "Jejak Khulafaur Rasyidin",
+    siteTitle: "Jejak Islam Pedia",
     siteSubtitle: "Ensiklopedia Sejarah Islam Interaktif • Semua Usia",
     logoDataUrl: "",
     groupName: "Kelompok Studi Sejarah Peradaban Islam",
@@ -1895,6 +1952,7 @@ async function loadSiteSettings() {
   } catch (err) {}
 
   const finalCfg = cfg ? { ...defaultCfg, ...cfg } : defaultCfg;
+  finalCfg.siteTitle = "Jejak Islam Pedia";
   document.getElementById('siteTitle').innerText = finalCfg.siteTitle;
   document.getElementById('siteSubtitle').innerText = finalCfg.siteSubtitle;
   document.getElementById('groupNameDisplay').innerText = finalCfg.groupName;
@@ -2040,14 +2098,18 @@ function refreshUIState() {
     document.getElementById('userGreeting').innerHTML = `👋 Halo, <strong>${escapeHtml(currentUser.fullname)}</strong> (@${escapeHtml(currentUser.username)}) — Progres Anda tersimpan otomatis.`;
     document.getElementById('modeBadge').innerText = "AKUN TERDAFTAR";
     document.getElementById('modeBadge').className = "badge-mode badge-member";
+    document.getElementById('guestMode').style.display = "none";
+    document.getElementById('profileGreeting').innerText = `@${currentUser.username}`;
     document.getElementById('authTriggerBtn').style.display = "none";
-    document.getElementById('logoutBtn').style.display = "inline-flex";
+    document.getElementById('logoutBtn').style.display = "block";
     document.getElementById('msgrCurrentUserLabel').innerText = `Masuk sebagai @${currentUser.username}`;
   } else {
     document.getElementById('userGreeting').innerHTML = `👋 Anda sedang membaca dalam <strong>Mode Tamu</strong> (Data & bintang tidak tersimpan permanen).`;
     document.getElementById('modeBadge').innerText = "MODE TAMU";
     document.getElementById('modeBadge').className = "badge-mode badge-guest";
-    document.getElementById('authTriggerBtn').style.display = "inline-flex";
+    document.getElementById('guestMode').style.display = "inline-flex";
+    document.getElementById('profileGreeting').innerText = "Akun Pembaca";
+    document.getElementById('authTriggerBtn').style.display = "block";
     document.getElementById('logoutBtn').style.display = "none";
   }
 
@@ -2966,10 +3028,32 @@ function toggleSiteMenu() {
   const nav = document.getElementById('siteNav');
   const btn = document.getElementById('menuToggle');
   if (!nav || !btn) return;
-  const opened = nav.classList.toggle('menu-open');
-  btn.setAttribute('aria-expanded', String(opened));
-  btn.innerHTML = opened ? '✕ <span>Tutup</span>' : '☰ <span>Menu</span>';
+  const hidden = nav.style.display === 'none';
+  nav.style.display = hidden ? 'flex' : 'none';
+  btn.setAttribute('aria-expanded', String(hidden));
 }
+function handleProfileClick() {
+  const menu = document.getElementById('profileMenu');
+  if (menu) menu.classList.toggle('open');
+}
+function toggleSearch() {
+  const panel = document.getElementById('searchPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) document.getElementById('siteSearchInput').focus();
+}
+function runSiteSearch(event) {
+  event.preventDefault();
+  const query = document.getElementById('siteSearchInput').value.trim();
+  if (!query) return;
+  const found = window.find ? window.find(query, false, false, true, false, true, false) : false;
+  if (!found) alert('Kata "' + query + '" tidak ditemukan pada halaman ini.');
+}
+(function markActiveNavigation() {
+  const page = document.body.dataset.page || 'home';
+  document.querySelectorAll('.bottom-nav-item[data-nav]').forEach(item => {
+    if (item.dataset.nav === page) item.classList.add('active');
+  });
+})();
 
 (async function bootstrap() {
   await loadSiteSettings();
