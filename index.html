@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jejak Khulafaur Rasyidin — Presentasi Sejarah Interaktif</title>
+<title>Jejak Khulafaur Rasyidin — Beranda</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -718,9 +718,59 @@
     }
   }
 
+
+  /* MULTI-PAGE NAVIGATION & HOME */
+  .menu-toggle { display:none; border:1px solid var(--border); background:#fff; color:var(--secondary); border-radius:11px; padding:9px 13px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
+  .nav-links a { text-decoration:none; }
+  .home-hub { margin-top: 10px; }
+  .home-hub-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+  .home-hub-card { display:flex; flex-direction:column; gap:9px; min-height:180px; padding:20px; text-decoration:none; color:var(--text); background:#fff; border:2px solid var(--border); border-radius:18px; transition:.2s; }
+  .home-hub-card:hover { border-color:var(--primary); transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.06); }
+  .home-hub-card span { font-size:28px; }
+  .home-hub-card strong { color:var(--secondary); font-size:16px; }
+  .home-hub-card small { color:var(--muted); font-size:12.5px; line-height:1.5; flex:1; }
+  .home-hub-card b { color:var(--primary-dark); font-size:12px; }
+  body[data-page="home"] #khalifahSection,
+  body[data-page="home"] #timelineSection,
+  body[data-page="home"] #quizSection,
+  body[data-page="home"] #bibliographySection { display:none; }
+  body[data-page="home"] .credits-card { display:block; }
+  body[data-page="materi"] .hero,
+  body[data-page="timeline"] .hero,
+  body[data-page="quiz"] .hero,
+  body[data-page="pustaka"] .hero,
+  body:not([data-page="home"]) .home-hub { display:none; }
+  body[data-page="materi"] #timelineSection,
+  body[data-page="materi"] #quizSection,
+  body[data-page="materi"] #bibliographySection,
+  body[data-page="timeline"] #khalifahSection,
+  body[data-page="timeline"] #quizSection,
+  body[data-page="timeline"] #bibliographySection,
+  body[data-page="quiz"] #khalifahSection,
+  body[data-page="quiz"] #timelineSection,
+  body[data-page="quiz"] #bibliographySection,
+  body[data-page="pustaka"] #khalifahSection,
+  body[data-page="pustaka"] #timelineSection,
+  body[data-page="pustaka"] #quizSection { display:none; }
+  body:not([data-page="home"]) .star-panel,
+  body:not([data-page="home"]) .credits-card { display:none; }
+  body[data-page="timeline"] #timelineSection,
+  body[data-page="quiz"] #quizSection,
+  body[data-page="pustaka"] #bibliographySection,
+  body[data-page="materi"] #khalifahSection { display:block; }
+  @media (max-width:680px) {
+    .nav { align-items:center; }
+    .menu-toggle { display:inline-flex; align-items:center; gap:7px; margin-left:auto; }
+    .nav-links { display:none; width:100%; padding-top:8px; flex-direction:column; align-items:stretch; }
+    .nav-links.menu-open { display:flex; }
+    .nav-links .nav-btn { width:100%; justify-content:flex-start; min-height:42px; }
+    .home-hub-grid { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:420px) { .home-hub-grid { grid-template-columns:1fr; } }
+
 </style>
 </head>
-<body>
+<body data-page="home">
 
 <div class="user-bar">
   <div class="user-bar-inner">
@@ -735,20 +785,22 @@
 
 <header>
   <div class="nav">
-    <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit;">
       <div class="brand-logo" id="siteLogo">🌙</div>
       <div class="brand-text">
         <h1 id="siteTitle">Jejak Khulafaur Rasyidin</h1>
         <span id="siteSubtitle">Ensiklopedia Sejarah Islam Interaktif • Semua Usia</span>
       </div>
-    </div>
-    <div class="nav-links">
-      <button class="nav-btn" onclick="scrollToEl('khalifahSection')">📖 Slide Materi</button>
-      <button class="nav-btn" onclick="scrollToEl('timelineSection')">⏳ Garis Waktu</button>
-      <button class="nav-btn" onclick="scrollToEl('quizSection')">🎯 Kuis Sejarah</button>
-      <button class="nav-btn" onclick="scrollToEl('bibliographySection')">📚 Daftar Pustaka</button>
+    </a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleSiteMenu()">☰ <span>Menu</span></button>
+    <nav class="nav-links" id="siteNav" aria-label="Navigasi utama">
+      <a class="nav-btn" href="index.html">⌂ Beranda</a>
+      <a class="nav-btn" href="materi.html">📖 Slide Materi</a>
+      <a class="nav-btn" href="timeline.html">⏳ Garis Waktu</a>
+      <a class="nav-btn" href="kuis.html">🎯 Kuis Sejarah</a>
+      <a class="nav-btn" href="pustaka.html">📚 Daftar Pustaka</a>
       <button id="chatNavBtn" class="nav-btn chat-locked" onclick="handleChatClick()">🔒 Obrolan (<span id="navStarCount">0</span>/50 ⭐)</button>
-    </div>
+    </nav>
   </div>
 </header>
 
@@ -767,6 +819,19 @@
       <button class="nav-btn primary" style="padding:12px 24px;font-size:15px;" onclick="selectKhalifah(1, true)">📊 Buka Slide Presentasi</button>
       <button class="nav-btn" style="padding:12px 24px;font-size:15px;" onclick="speakCurrentChapter()">🔊 Dengarkan Slide Ini</button>
     </div>
+  </div>
+</section>
+
+<section class="container home-hub" id="homeHub">
+  <div class="section-title">
+    <h2>Jelajahi Ensiklopedia</h2>
+    <p>Pilih bagian yang ingin kamu pelajari. Setiap bagian terbuka pada halaman tersendiri.</p>
+  </div>
+  <div class="home-hub-grid">
+    <a class="home-hub-card" href="materi.html"><span>📖</span><strong>Slide Materi</strong><small>Pelajari empat khalifah melalui presentasi interaktif.</small><b>Buka materi →</b></a>
+    <a class="home-hub-card" href="timeline.html"><span>⏳</span><strong>Garis Waktu</strong><small>Lihat urutan masa kepemimpinan dan peristiwa penting.</small><b>Lihat kronologi →</b></a>
+    <a class="home-hub-card" href="kuis.html"><span>🎯</span><strong>Kuis Sejarah</strong><small>Uji pemahamanmu dan kumpulkan bintang literasi.</small><b>Mulai kuis →</b></a>
+    <a class="home-hub-card" href="pustaka.html"><span>📚</span><strong>Daftar Pustaka</strong><small>Telusuri buku, sumber primer, dan referensi akademis.</small><b>Lihat referensi →</b></a>
   </div>
 </section>
 
@@ -2881,6 +2946,16 @@ function scrollToEl(id) {
 function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+
+function toggleSiteMenu() {
+  const nav = document.getElementById('siteNav');
+  const btn = document.getElementById('menuToggle');
+  if (!nav || !btn) return;
+  const opened = nav.classList.toggle('menu-open');
+  btn.setAttribute('aria-expanded', String(opened));
+  btn.innerHTML = opened ? '✕ <span>Tutup</span>' : '☰ <span>Menu</span>';
 }
 
 (async function bootstrap() {
