@@ -43,8 +43,8 @@
   .nav-btn.chat-unlocked { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
 
   /* USER STATUS BAR */
-  .user-bar { background: var(--secondary); color: #fff; font-size: 13px; padding: 8px 20px; }
-  .user-bar-inner { max-width: 1140px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .user-bar { background: var(--secondary); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 12px; flex: 1 1 auto; min-width: 0; }
+  .user-bar-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .badge-mode { padding: 3px 10px; border-radius: 99px; font-weight: 700; font-size: 11px; }
   .badge-guest { background: #F59E0B; color: #1E293B; }
   .badge-member { background: #22C55E; color: #fff; }
@@ -760,7 +760,14 @@
   body[data-page="materi"] #khalifahSection { display:block; }
   @media (max-width:680px) {
     .nav { align-items:center; }
-    .menu-toggle { display:inline-flex; align-items:center; gap:7px; margin-left:auto; }
+    .brand { flex: 1 1 100%; width:100%; }
+    .user-bar { order:2; flex:1 1 0; width:auto; padding:9px 11px; align-self:stretch; }
+    .user-bar-inner { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:7px; }
+    .user-bar-inner #userGreeting { line-height:1.5; }
+    .user-actions { gap:6px !important; }
+    .user-actions .nav-btn { min-height:34px; }
+    .menu-toggle { order:3; display:inline-flex; align-items:center; gap:7px; margin-left:0; align-self:flex-end; }
+    .nav-links { order:4; }
     .nav-links { display:none; width:100%; padding-top:8px; flex-direction:column; align-items:stretch; }
     .nav-links.menu-open { display:flex; }
     .nav-links .nav-btn { width:100%; justify-content:flex-start; min-height:42px; }
@@ -772,17 +779,6 @@
 </head>
 <body data-page="materi">
 
-<div class="user-bar">
-  <div class="user-bar-inner">
-    <div id="userGreeting">👋 Selamat datang! Anda sedang membaca dalam <strong>Mode Tamu</strong> (Progres sementara).</div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <span id="modeBadge" class="badge-mode badge-guest">MODE TAMU</span>
-      <button id="authTriggerBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;" onclick="openAuthModal()">Masuk / Daftar</button>
-      <button id="logoutBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;display:none;" onclick="logoutUser()">Keluar</button>
-    </div>
-  </div>
-</div>
-
 <header>
   <div class="nav">
     <a class="brand" href="index.html" style="text-decoration:none;color:inherit;">
@@ -792,6 +788,16 @@
         <span id="siteSubtitle">Ensiklopedia Sejarah Islam Interaktif • Semua Usia</span>
       </div>
     </a>
+    <div class="user-bar">
+      <div class="user-bar-inner">
+        <div id="userGreeting">👋 Selamat datang! Anda sedang membaca dalam <strong>Mode Tamu</strong> (Progres sementara).</div>
+        <div class="user-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="modeBadge" class="badge-mode badge-guest">MODE TAMU</span>
+          <button id="authTriggerBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;" onclick="openAuthModal()">Masuk / Daftar</button>
+          <button id="logoutBtn" class="nav-btn" style="padding:4px 12px;font-size:12px;display:none;" onclick="logoutUser()">Keluar</button>
+        </div>
+      </div>
+    </div>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleSiteMenu()">☰ <span>Menu</span></button>
     <nav class="nav-links" id="siteNav" aria-label="Navigasi utama">
       <a class="nav-btn" href="index.html">⌂ Beranda</a>
