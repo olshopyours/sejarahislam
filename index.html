@@ -30,7 +30,7 @@
   .nav { max-width: 1140px; margin: auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
   .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-light); border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; flex-shrink: 0; }
-  .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-logo img { display:block; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
   .brand-text h1 { font-size: 20px; color: var(--secondary); line-height: 1.1; }
   .brand-text span { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 
@@ -781,6 +781,18 @@
   .topbar { max-width:1200px; min-height:76px; margin:auto; padding:10px 24px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
   .brand { display:flex; align-items:center; gap:11px; min-width:0; text-decoration:none; color:var(--secondary); }
   .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:var(--primary-light); color:var(--primary-dark); font-size:25px; flex-shrink:0; }
+  /* Batasi logo upload agar tidak mengikuti ukuran asli file gambar */
+  .brand-mark { width:42px; min-width:42px; height:42px; min-height:42px; overflow:hidden; }
+  .brand-mark img {
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    min-width:0;
+    min-height:0;
+    object-fit:contain;
+  }
   .brand-name { font-family:'Fredoka',sans-serif; font-size:clamp(20px,3vw,29px); font-weight:700; letter-spacing:-.6px; white-space:nowrap; }
   .top-actions { display:flex; align-items:center; gap:12px; }
   .guest-mode { display:inline-flex; align-items:center; gap:8px; padding:10px 15px; border-radius:14px; background:#F1F5F9; color:#334155; font-size:13px; font-weight:800; white-space:nowrap; }
