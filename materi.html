@@ -1258,7 +1258,10 @@
 /* ================= KONFIGURASI SUPABASE ================= */
 const SUPABASE_URL = 'https://dnidoppanfrvrdfuyozg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_H0DVHMbYVu1Q00wb7Atpxg_w1TeA-Bj';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Konten utama tetap berjalan meskipun CDN Supabase gagal dimuat.
+const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 /* ================= GENERATOR ILUSTRASI PPT (SVG VECTOR HD) ================= */
 function getSlideIllustration(khalifahId, chapterIdx) {
@@ -2025,6 +2028,7 @@ function syncUserToLocalCache(userObj) {
 
 async function persistUserProgress(userObj) {
   syncUserToLocalCache(userObj);
+  if (!sb) return;
   try {
     await sb.from('readers').update({
       stars: userObj.stars,
@@ -3055,10 +3059,37 @@ function runSiteSearch(event) {
   });
 })();
 
-(async function bootstrap() {
-  await loadSiteSettings();
-  await restoreSessionUser();
-  renderQuiz();
+(function bootstrap() {
+  // Render konten lokal terlebih dahulu. Jangan menunggu koneksi/database.
+  try {
+    renderKhalifahGrid();
+    renderReader();
+    renderQuiz();
+  } catch (err) {
+    console.error('Gagal menampilkan konten awal:', err);
+  }
+
+  // Pengaturan dan sesi akun dimuat belakangan agar tidak memblokir konten.
+  (async () => {
+    try {
+      await loadSiteSettings();
+    } catch (err) {
+      console.warn('Pengaturan situs memakai nilai default:', err);
+    }
+
+    try {
+      await restoreSessionUser();
+    } catch (err) {
+      console.warn('Sesi pembaca tidak dapat dipulihkan:', err);
+      try { refreshUIState(); } catch (uiErr) {
+        console.error('Gagal memperbarui status pembaca:', uiErr);
+      }
+    }
+
+    try { renderQuiz(); } catch (err) {
+      console.error('Gagal menampilkan kuis:', err);
+    }
+  })();
 })();
 </script>
 </body>
